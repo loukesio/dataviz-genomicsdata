@@ -26,39 +26,16 @@ Thumbs.db
 *_cache/
 *_files/
 
-# Keep the Plot Directory PDF — students download it
-!day1/images/*.pdf
-
-# Keep the rendered Day-1 deck + Colab notebook — students download both
-!day1/day1.html
-!day1/day1_files/
-!day1/day1_files/**
-!day1/day1.ipynb
-
-# Keep the rendered Day-2 deck + Colab notebook — students download both
-!day2/day2.html
-!day2/day2_files/
-!day2/day2_files/**
-!day2/day2.ipynb
-
-# Keep the rendered Day-3 deck + Colab notebook — students download both
-!day3/day3.html
-!day3/day3_files/
-!day3/day3_files/**
-!day3/day3.ipynb
-
-# Python build artifacts
+# Python (the notebook build scripts) and local leftovers from other branches
 __pycache__/
 *.egg-info/
 *.pyc
+.venv/
 
 # Claude Code
 .claude/
 
-# uv virtual envs (plotpy/ subpackage and any future ones)
-.venv/
-
-colab/dist/
 # Colab course data lives in the GitHub release zips; keep only provenance here
+colab/dist/
 colab/data/**/derived/
 colab/data/**/source/
