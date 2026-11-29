@@ -1,0 +1,44 @@
+PSEUDOMONAS FLUORESCENS SBW25 · READ COVERAGE — made 29 November 2026
+
+These are measured sequencing reads aligned to a published reference genome.
+No simulated observations were added.
+
+Reads
+  SRR5053834 (NCBI SRA / ENA), BioProject PRJNA354680, BioSample SAMN06050222,
+  "Pseudomonas fluorescens SBW25 Raw sequence reads", Illumina NextSeq 500, WGS,
+  first public 2016-11-30. 1,389,023 reads, 200,451,523 bases.
+  https://www.ebi.ac.uk/ena/browser/view/SRR5053834
+  The ENA file (one FASTQ, md5 880d1f1336069018fb7c8fcd8a1c815d) was aligned as
+  single-end reads.
+
+Reference
+  P. fluorescens SBW25 complete genome, RefSeq GCF_000009225.2 (NC_012660.1,
+  6,722,539 bp), with the NCBI annotation (genomic.gff), from NCBI Datasets.
+  Silby MW, Cerdeño-Tárraga AM, Vernikos GS, et al. (2009). Genomic and genetic
+  analyses of diversity and plant interactions of Pseudomonas fluorescens.
+  Genome Biology 10:R51. https://doi.org/10.1186/gb-2009-10-5-r51
+Raw files: /Volumes/Untitled/biological-data-visualised/coverage-sbw25
+
+Processing (29 November 2026, on the author's Mac)
+  bowtie2 2.5.5: bowtie2-build on the reference; bowtie2 -U reads (defaults).
+    98.28% of reads aligned (96.52% exactly once, 1.76% more than once).
+  samtools 1.25: sort, index; samtools depth -a (every position, all reads) and
+    samtools depth -a -Q 20 (only reads with mapping quality >= 20, i.e. placed
+    uniquely).
+
+Derived files (derived/)
+  coverage-1kb.csv         chrom, start, end, mean_depth (all reads),
+                           unique_depth (MAPQ >= 20), per 1 kb window (6,723 windows).
+                           Median depth 29x.
+  zoom-rrn1-per-base.csv   position, depth, unique_depth for every base of
+                           110,001-135,000: the first rRNA operon and its flanks.
+  features.csv             CDS, rRNA and tRNA features from the NCBI GFF:
+                           start, end, strand, type, locus_tag, gene name, product.
+
+What the data shows (checked, not assumed)
+  - Depth falls from about 32x near the origin of replication (dnaA at position 1)
+    to about 25x near the terminus (~3.0-3.3 Mb): more copies of origin-proximal
+    DNA in growing cells.
+  - Unique-read depth drops to 0 over the five rRNA operons (about 120, 769 and
+    2,235 kb on the + strand; 5,717 and 6,068 kb on the - strand): reads from
+    identical repeats cannot be placed, while total depth stays normal.

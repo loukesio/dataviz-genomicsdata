@@ -1,0 +1,74 @@
+---
+title: "Peaks"
+subtitle: "Where a protein or a histone mark sits on the genome"
+---
+
+## R
+
+A ChIP-seq experiment pulls down DNA bound by one protein, or wrapped around histones carrying one chemical mark, and sequences it. Where reads pile up above the background (the *input* control), the experiment calls a **peak**. We use two real ENCODE experiments in GM12878, a B-cell line: **H3K4me3**, a histone mark on active promoters, and **CTCF**, a protein that binds a short DNA motif and helps fold the genome into loops.
+
+### A genome-browser view of one locus
+
+**Read the signal, the peaks and the genes.** The signal is fold enrichment over the input in 50-bp bins across 200 kb of chromosome 16, around *CD19*, a gene every B cell expresses.
+
+```{r}
+evolve("colab/recipes/peaks-locus.R", "prepare")
+```
+
+`table()` counts the peaks ENCODE called inside the window, per mark.
+
+**Draw one track per mark.** `geom_area()` draws the signal; `geom_rect()` puts each called peak as a bar under its track. `facet_grid(scales = "free_y")` gives every mark its own y axis, because CTCF peaks are much taller.
+
+```{r}
+evolve("colab/recipes/peaks-locus.R", "tracks")
+```
+
+**Draw the genes on the same x axis.** A line for each gene, a box for each exon, the name and the direction of transcription above. Two rows stop neighbouring names from overlapping.
+
+```{r}
+evolve("colab/recipes/peaks-locus.R", "genes")
+```
+
+**Stack and save.** `patchwork`'s `/` puts the panels in one column, so they share the x axis exactly. Read it top to bottom: almost every H3K4me3 peak sits on the start of a gene (*ATP2A1*, *CD19*, *NFATC2IP*, *SPNS1*), while CTCF gives a few narrow, tall spikes, mostly between genes.
+
+```{r}
+evolve("colab/recipes/peaks-locus.R", "export")
+```
+
+### Every gene at once: profiles, heatmaps and distances
+
+One locus is an anecdote. To see the pattern genome-wide, line up every protein-coding gene at its start and average.
+
+```{r}
+evolve("colab/recipes/peaks-profile.R", "prepare")
+```
+
+The table has one row per gene and mark, and 60 columns: 100-bp bins from 3 kb upstream to 3 kb downstream, already turned so that "downstream" means *into* the gene for genes on both strands.
+
+**The average profile.** `colMeans()` averages each bin over all 20,033 genes.
+
+```{r}
+evolve("colab/recipes/peaks-profile.R", "average")
+```
+
+H3K4me3 has *two* humps with a dip exactly at 0. That dip is real: the DNA right at an active promoter is free of nucleosomes, so there is no histone there to carry the mark. CTCF peaks in a single spike at the start.
+
+**The heatmap behind the average.** An average can hide that most genes have no signal at all. A heatmap with one row per gene shows it: rows are sorted by H3K4me3 around the start, and both panels use the same row order.
+
+```{r}
+evolve("colab/recipes/peaks-profile.R", "heatmap")
+```
+
+The top third of genes, the active ones, carry H3K4me3; the rest are silent in these cells. CTCF does not follow the same order: it marks a smaller, different set of starts. `use_raster = TRUE` turns 20,000 rows into an image, which keeps the plot fast.
+
+**How far is each peak from a gene?** Now start from the peaks instead of the genes. `distanceToNearest()` (GenomicRanges) finds, for every peak summit, the closest gene start.
+
+```{r}
+evolve("colab/recipes/peaks-profile.R", "distance")
+```
+
+A log scale is needed because distances run from a few bases to a few million. H3K4me3 peaks cluster near gene starts; most CTCF peaks are tens of kilobases away. Packages such as **ChIPseeker** do this annotation (promoter, intron, intergenic…) in one call, with a gene database for the genome.
+
+```{r}
+evolve("colab/recipes/peaks-profile.R", "export")
+```

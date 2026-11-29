@@ -1,0 +1,43 @@
+ENCODE GM12878 ChIP-seq · CTCF and H3K4me3 — prepared 29 November 2026
+
+Measured ChIP-seq data from the ENCODE Project. No simulated values.
+
+Cells: GM12878, a lymphoblastoid (B-cell derived) cell line from one donor.
+Genome: GRCh38 (hg38).
+Experiments (Bernstein lab):
+  CTCF     ENCSR000AKB   https://www.encodeproject.org/experiments/ENCSR000AKB/
+  H3K4me3  ENCSR000AKA   https://www.encodeproject.org/experiments/ENCSR000AKA/
+Files used (downloaded 2026-11-09, scripts/data/fetch_external.py; raw copies on
+/Volumes/Untitled/biological-data-visualised/peaks-encode-gm12878):
+  ENCFF797SDL  CTCF peaks, IDR thresholded (narrowPeak)     md5 23e1af16bf43b8bcce0e034fd8ab2636
+  ENCFF228GWY  H3K4me3 replicated peaks (narrowPeak)        md5 2e17d082e69488b174f2878f89eeebfb
+  ENCFF734CUT  CTCF fold change over control (bigWig)       md5 b68aeffbebeae3d03e734b51f43c0cb8
+  ENCFF927KAJ  H3K4me3 fold change over control (bigWig)    md5 936456670d1627242d29cc45edfe5488
+Genes: GENCODE release 50 basic annotation (GRCh38), protein-coding genes.
+ENCODE data are free to use. Cite:
+  The ENCODE Project Consortium (2020). Expanded encyclopaedias of DNA elements
+  in the human and mouse genomes. Nature 583:699-710.
+  https://doi.org/10.1038/s41586-020-2493-4
+  and the experiment accessions above.
+
+Preparation: colab/prepare/peaks.py (pyBigWig), chromosomes 1-22 and X only.
+derived/
+  ctcf-peaks.csv.gz, h3k4me3-peaks.csv.gz
+      The peak calls, unchanged except columns renamed: chrom, start (0-based),
+      end, signal_value, neg_log10_p, neg_log10_q, summit_offset.
+      CTCF 41,952 peaks; H3K4me3 56,360 peaks (before the chromosome filter).
+  tss-protein-coding.csv.gz
+      gene, chrom, tss, strand: one TSS per protein-coding gene (gene start on +,
+      gene end on -). 20,033 genes kept after edge filtering.
+  tss-profile.csv.gz
+      Mean fold change in 100 bp bins from -3 kb to +3 kb around every TSS,
+      oriented 5'->3' (reversed for - strand genes); one row per gene and mark.
+      Column names are bin centres in bp. Missing signal is stored as 0.
+      Check: mean at the TSS 2.73 (CTCF) and 3.36 (H3K4me3) vs 0.83 / 1.40 at
+      +-3 kb.
+  locus-signal.csv.gz
+      Fold change in 50 bp bins over chr16:28,850,000-29,050,000 (around CD19,
+      a B-cell gene active in GM12878), both marks.
+  locus-genes.csv
+      GENCODE protein-coding genes (and canonical-transcript exons) overlapping
+      that locus: SH2B1, ATP2A1, RABEP2, CD19, NFATC2IP, SPNS1, LAT.

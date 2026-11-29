@@ -1,0 +1,35 @@
+HUMAN PANGENOME GRAPHS · three loci — copied 29 November 2026
+
+Variation graphs built from real, assembled human haplotype sequences.
+No simulated sequences. Graphs in GFA 1.0 (S = sequence node, L = link,
+P = path, i.e. one haplotype's walk through the graph).
+
+Downloaded 2026-11-09 (scripts/data/fetch_external.py) from the odgi test suite,
+https://github.com/pangenome/odgi/tree/master/test (files added May/Nov 2021);
+copied unchanged into source/.
+  DRB1-3123.gfa · 462,776 bytes · md5 6e171bddfaf435a4496b7d4d2b903ab3
+  chr6.C4.gfa   · 1,034,521 bytes · md5 01a8f86fa81ad6695aaf5985483d76ce
+  LPA.gfa       · 1,600,736 bytes · md5 1d64ba4e9b596c4137dc9e844fae7678
+
+What each graph contains (counted from the files)
+  DRB1-3123  HLA-DRB1 region, 12 haplotypes (GenBank sequences, path names are
+             gi numbers and coordinates); 4,955 nodes, 6,777 links. This is the
+             pggb quick-start example (pangenome/pggb, data/HLA/DRB1-3123.fa.gz).
+  chr6.C4    Complement C4 region on chromosome 6, 90 haplotypes: GRCh38, CHM13
+             and both haplotypes of 44 individuals from the Human Pangenome
+             Reference Consortium year-1 assemblies (path names
+             SAMPLE#HAPLOTYPE#CONTIG:start-end); 1,748 nodes, 2,366 links.
+             C4 varies in copy number (C4A / C4B, long / short forms).
+  LPA        Lipoprotein(a) gene region, 13 haplotype contigs (CHM13, HG002,
+             HG00733, HG01358, HG02572, NA19239, NA19240); 3,751 nodes, 5,195 links.
+             LPA carries a highly variable kringle IV-2 repeat.
+
+Cite
+  Guarracino A, Heumos S, Nahnsen S, Prins P, Garrison E (2022). ODGI:
+    understanding pangenome graphs. Bioinformatics 38:3319-3326.
+    https://doi.org/10.1093/bioinformatics/btac308
+  Garrison E, Guarracino A, Heumos S, et al. (2024). Building pangenome graphs.
+    Nature Methods 21:2008-2012. https://doi.org/10.1038/s41592-024-02430-3  (pggb)
+  Liao WW, Asri M, Ebler J, et al. (2023). A draft human pangenome reference.
+    Nature 617:312-324. https://doi.org/10.1038/s41586-023-05896-x  (HPRC assemblies)
+odgi is MIT-licensed; HPRC assemblies are open access.

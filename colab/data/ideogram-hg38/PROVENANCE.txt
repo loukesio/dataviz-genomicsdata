@@ -1,0 +1,21 @@
+HUMAN CHROMOSOME IDEOGRAMS · GRCh38 — copied 29 November 2026
+
+Measured cytogenetic banding of the human reference genome. Not simulated.
+
+source/hg38.cytoBand.txt.gz   UCSC Genome Browser, hg38 cytoBand table
+  https://hgdownload.soe.ucsc.edu/goldenPath/hg38/database/cytoBand.txt.gz
+  12,118 bytes, md5 6677dd50caf19b0c3626b99ce67ca073
+  Columns: chrom, chromStart (0-based), chromEnd, band name (e.g. p36.33),
+  Giemsa stain (gneg, gpos25 ... gpos100, acen = centromere, gvar, stalk).
+  The bands are Giemsa-stain patterns seen under the microscope, mapped onto
+  the sequence: dark bands (gpos) are AT-rich and gene-poor.
+source/hg38.chrom.sizes       UCSC, chromosome lengths in bp
+  https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+  11,672 bytes, md5 c42e9f75fff906c6a7143cb2fac86602
+Both downloaded 2026-11-09 (scripts/data/fetch_external.py); copied unchanged.
+UCSC data are freely available. Cite: Kent WJ et al. (2002) The human genome
+browser at UCSC. Genome Research 12:996-1006.
+
+The markers drawn on the ideograms are the 88 BMI lead SNPs from the Day 2
+GWAS (book/data/gwas-bmi-locke2015/derived/lead-snps.csv; Locke et al. 2015,
+GRCh38 positions), so both use the same genome build.

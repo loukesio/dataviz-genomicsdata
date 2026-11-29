@@ -1,0 +1,92 @@
+---
+title: "Pangenomes"
+subtitle: "Many genomes at once: graphs and gene sets"
+---
+
+## R
+
+A single reference genome is one person's (or one strain's) sequence. A **pangenome** describes all the sequence found in a group of genomes. It can be drawn in two ways: as a **graph** of the sequence itself, where each genome is a path, or as a **table of genes**, saying which genome has which gene. Both are hard to draw well; this section shows the idea with real data, not a full analysis.
+
+### A pangenome graph of the human C4 region
+
+The complement component 4 gene (*C4*) on chromosome 6 sits in a stretch of DNA that is duplicated in most people, and the number of copies differs between people. The graph was built from 90 assembled haplotypes: the GRCh38 and CHM13 references, and both chromosome copies of 44 people from the Human Pangenome Reference Consortium.
+
+**Read the graph.** GFA is plain text. Nodes (`S`) are pieces of sequence, links (`L`) say which node can follow which, and every haplotype is a path (`P`): the list of nodes it walks through. We place the nodes end to end, in the order of the file, to get an x axis.
+
+```{r}
+evolve("colab/recipes/pangenome-graph.R", "prepare")
+```
+
+Path names follow the pangenome convention `sample#haplotype#contig:start-end`.
+
+**Count how often each haplotype passes through each node.** A haplotype with two copies of a stretch walks through its nodes twice. `tabulate()` counts the visits; each row of the plot is one haplotype, coloured by its count. This is the view that `odgi viz` draws.
+
+```{r}
+evolve("colab/recipes/pangenome-graph.R", "depth")
+```
+
+Most haplotypes pass twice through a block of about 33 kb: the duplicated module that contains *C4*. A few pass once, and a few three times. Inside the block, a stretch of about 6 kb is passed only once, or not at all, by many haplotypes: one of their copies lacks it. This is consistent with the known insertion of an endogenous retrovirus (HERV-K) that makes the "long" form of *C4*.
+
+**Read the copy number straight from the graph.** For each haplotype, take the most common visit count in the duplicated nodes.
+
+```{r}
+evolve("colab/recipes/pangenome-graph.R", "copies")
+```
+
+No genotyping, no special software: copy-number variation is simply part of the graph's structure.
+
+**Draw the graph itself.** `odgi layout` computed a 2-D position for both ends of every node (in the data kit as a table). Each node becomes a short line; colour shows how many times, on average, a haplotype passes through it.
+
+```{r}
+evolve("colab/recipes/pangenome-graph.R", "layout")
+```
+
+Shared sequence forms the backbone. The duplicated block becomes a **loop**: haplotypes can go round it once, twice or three times. The small loop inside it is the optional 6-kb insertion. Tools made for this view: **odgi** (`odgi viz`, `odgi draw`), **Bandage**, and **panacus** for pangenome growth curves.
+
+```{r}
+evolve("colab/recipes/pangenome-graph.R", "export")
+```
+
+### The gene view: 27 *Pseudomonas* species
+
+A graph like the one above is built from whole sequences. For bacteria, a pangenome is more often described by **genes**: cluster all predicted proteins of all genomes into gene families, then record which genome has which family. We did that clustering once with **Panaroo**, for 27 complete genomes of the *Pseudomonas fluorescens* group (*P. fluorescens* SBW25, the strain of the Day 2 coverage plot, and 26 other species). The result is a 0/1 table.
+
+```{r}
+evolve("colab/recipes/pangenome-genes.R", "prepare")
+```
+
+23,951 gene families × 27 genomes. `rowSums()` counts in how many genomes each family occurs.
+
+**Core, shell and cloud.** Families in (almost) every genome are the **core**; families in a few are the **cloud**; in between is the **shell**. The cut-offs (99%, 95%, 15%) are the conventional ones Panaroo also uses.
+
+```{r}
+evolve("colab/recipes/pangenome-genes.R", "classes")
+```
+
+The U shape is typical of pangenomes: thousands of families are found in only one species, a solid block of about 2,400 is shared by all 27, and relatively few sit in between.
+
+**Accumulation curves.** Add the genomes one at a time and count the families seen so far. The order matters, so repeat it 100 times in random orders and draw the median and the range.
+
+```{r}
+evolve("colab/recipes/pangenome-genes.R", "accumulation")
+```
+
+The pangenome curve has not levelled off after 27 species: every genome still brings hundreds of new families. A pangenome that keeps growing like this is called **open**; across many different species, as here, that is expected. The core curve drops fast and then flattens: the genes every species needs.
+
+**Who has what.** A presence/absence heatmap of the families found in 2 to 25 genomes, species clustered by the genes they share (Jaccard distance).
+
+```{r}
+evolve("colab/recipes/pangenome-genes.R", "heatmap")
+```
+
+Blocks of genes shared by a few species group those species together, often in agreement with their phylogeny; a gene tree is still the right tool for relationships. Packages that read Panaroo or Roary output directly and draw these plots: **pagoo** and **micropan** in R.
+
+```{r}
+evolve("colab/recipes/pangenome-genes.R", "export")
+```
+
+Gene families across *species* depend on how similar two proteins must be to count as "the same gene" (here 50–70% identity). Change the threshold and the core changes size, so read the numbers as approximate; the small core and large cloud are the robust part. See `PROVENANCE.txt`.
+
+### More graphs to explore
+
+The data kit also contains two more graphs from the same source to explore with the same code: `DRB1-3123.gfa` (the HLA-DRB1 gene, 12 haplotypes) and `LPA.gfa` (lipoprotein(a), 13 haplotypes).

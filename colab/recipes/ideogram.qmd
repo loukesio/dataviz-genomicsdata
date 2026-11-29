@@ -1,0 +1,48 @@
+---
+title: "Human ideograms"
+subtitle: "Chromosomes as a map, with your results on top"
+---
+
+## R
+
+The karyoploteR recipe above drew ideograms of three chloroplast genomes. Here is the classic case: the 24 human chromosomes with their **cytogenetic bands**. The bands are the light and dark stripes you see under a microscope after Giemsa staining; they have been mapped onto the genome sequence, so the UCSC Genome Browser can give their coordinates.
+
+### The karyotype
+
+**Read the bands, the chromosome lengths and the GWAS hits.** We describe the genome ourselves (`toGRanges()`), as in the plastome recipe, so nothing needs to be downloaded by karyoploteR. The lead SNPs are those of the BMI GWAS from Day 2, on the same genome build (GRCh38).
+
+```{r}
+evolve("colab/recipes/ideogram.R", "prepare")
+```
+
+`draw_karyotype()` is a small helper: it draws the empty karyotype in the book font and writes a title. Because Colab starts a new plot in every cell, each step calls it again and then adds its own layer.
+
+```{r}
+evolve("colab/recipes/ideogram.R", "karyotype")
+```
+
+Darker bands are Giemsa-positive (`gpos25` to `gpos100`); red marks the centromere; the pale blue blocks on chromosomes 13, 14, 15, 21 and 22 are the short arms made of repeated ribosomal DNA (`stalk`).
+
+### Results on the map
+
+**Mark the 88 lead SNPs.** `kpPoints()` puts a dot above each chromosome at the SNP position; `kpPlotMarkers()` adds a label with a leader line for six loci named in the Manhattan plot.
+
+```{r}
+evolve("colab/recipes/ideogram.R", "snps")
+```
+
+The Manhattan plot shows the *strength* of each association; the ideogram shows only *where* they are, but in a shape anyone recognises. `table()` counts the lead SNPs per chromosome. The genes named are those usually reported near each locus, not proven causal genes.
+
+**Gene density.** Count protein-coding gene starts in 1-Mb windows with `kpPlotDensity()`.
+
+```{r}
+evolve("colab/recipes/ideogram.R", "density")
+```
+
+Chromosome 19 is packed with genes; 13, 18 and the dark bands are gene-poor. The Giemsa pattern is not just a microscope artefact: light bands are GC-rich and gene-rich.
+
+```{r}
+evolve("colab/recipes/ideogram.R", "export")
+```
+
+Other ways to draw ideograms: **RIdeogram** (SVG ideograms with heatmaps and markers) and **chromoMap** (interactive) in R; **tagore** in Python.

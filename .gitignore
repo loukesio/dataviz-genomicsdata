@@ -58,3 +58,7 @@ __pycache__/
 # uv virtual envs (plotpy/ subpackage and any future ones)
 .venv/
 
+colab/dist/
+# Colab course data lives in the GitHub release zips; keep only provenance here
+colab/data/**/derived/
+colab/data/**/source/

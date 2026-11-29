@@ -1,0 +1,50 @@
+---
+title: "Coverage"
+subtitle: "How many reads cover each base, and what the gaps mean"
+---
+
+## R
+
+**Coverage** (or depth) is the number of sequencing reads that overlap a position. It is the first thing to plot after aligning reads to a genome: it shows whether the run had enough data, and where the reads could not be placed. Our data are one real Illumina run of the bacterium *Pseudomonas fluorescens* SBW25, aligned to its own reference genome (see `DATA-SOURCES.md` for how).
+
+### Coverage along a whole genome
+
+**Read the windows.** A 6.7-Mb genome has 6.7 million positions; averaging them in 1-kb windows leaves 6,723 points, which is easy to plot. Two columns: depth from all reads, and from reads placed uniquely.
+
+```{r}
+evolve("colab/recipes/coverage.R", "prepare")
+```
+
+`summary()` shows a median of about 29 reads per base: roughly 30× coverage.
+
+**Plot depth along the genome.** Each grey point is one window. `geom_smooth()` draws the trend; `geom_rug()` marks the annotated rRNA genes.
+
+```{r}
+evolve("colab/recipes/coverage.R", "genome")
+```
+
+The trend is not flat. It is highest at position 0, where replication starts (*dnaA*), and lowest about halfway round the circular chromosome, near where replication ends. In a growing culture many cells are part-way through copying their chromosome, so DNA near the origin is present in more copies. This is real biology in a "technical" plot.
+
+**Compare with uniquely placed reads.** An aligner gives every read a mapping quality: how sure it is that the read belongs *there* and nowhere else. Highlight the windows where unique reads fall below half the total.
+
+```{r}
+evolve("colab/recipes/coverage.R", "unique")
+```
+
+The deepest drops sit on the rRNA ticks; others fall on other repeated DNA.
+
+### Zoom in to single bases
+
+**One operon, base by base.** Plot all reads and unique reads on the same axis, with the genes underneath (`gggenes`).
+
+```{r}
+evolve("colab/recipes/coverage.R", "zoom")
+```
+
+Over the 16S–23S–5S operon the grey (all reads) stays at normal height, while the blue (unique reads) drops to zero. The DNA is there; it simply exists in five near-identical copies, so no read can be assigned to one of them.
+
+```{r}
+evolve("colab/recipes/coverage.R", "export")
+```
+
+Ready-made tools draw the same views straight from a BAM file: **karyoploteR** (`kpPlotBAMCoverage()`), **Gviz** and **ggcoverage** in R, and **deepTools** or **pyGenomeTracks** in Python.

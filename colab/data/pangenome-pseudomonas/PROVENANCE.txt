@@ -1,0 +1,37 @@
+PSEUDOMONAS FLUORESCENS GROUP · GENE PRESENCE/ABSENCE — made 29 November 2026
+
+Gene families clustered from 27 published, complete reference genomes.
+No simulated data.
+
+Genomes
+  P. fluorescens SBW25 plus the RefSeq reference genome of 26 other species of
+  the P. fluorescens group, chosen from the PfDB catalogue (assembly level
+  "Complete Genome"); sequences and NCBI annotation (GFF3) from the NCBI
+  Datasets API, downloaded 2026-11-09 (scripts/data/fetch_external.py).
+  Raw files: /Volumes/Untitled/biological-data-visualised/pangenome-pseudomonas
+  derived/genomes.csv lists every accession, species, strain, genome length and
+  NCBI protein-coding gene count. NCBI places no restriction on these records.
+  PfDB: Winsor GL et al. (2016). Enhanced annotations and features for comparing
+  thousands of Pseudomonas genomes in the Pseudomonas genome database.
+  Nucleic Acids Research 44:D646-D653. https://doi.org/10.1093/nar/gkv1227
+
+Processing (29 November 2026, on the author's Mac)
+  Each genome's NCBI GFF3 with its FASTA sequence appended, then
+  Panaroo 1.8.1 (Tonkin-Hill G et al. 2020, Genome Biology 21:180,
+  https://doi.org/10.1186/s13059-020-02090-4):
+    panaroo -i *.gff -o panaroo_out --clean-mode moderate --threshold 0.7
+            --family_threshold 0.5 --remove-invalid-genes -t 8
+  The 70% / 50% identity thresholds are lower than Panaroo's single-species
+  defaults (98% / 70%), because these are 27 different species.
+  Panaroo reported: core 2,426 · soft core 203 · shell 4,423 · cloud 16,899 ·
+  total 23,951 gene families (derived/panaroo-summary.txt).
+
+Derived files (derived/)
+  gene-presence-absence.Rtab.gz  Panaroo's table: one row per gene family, one
+                                 column per genome (accession), 1 = present.
+  genomes.csv                    the 27 genomes.
+  panaroo-summary.txt            Panaroo's own counts.
+
+Caution: gene families across species depend on the identity thresholds; a
+different threshold gives a different core size. The shape (small core, large
+cloud) is robust; exact numbers are not.
