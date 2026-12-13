@@ -92,7 +92,26 @@ KP_SET = "# Colab: keep drawing on the same plot as the step before\ndev.set(kp_
 PREPEND = {("genome-tracks/karyoplot", s): KP_SET
            for s in ("ideograms", "regions", "gc", "genes", "export")}
 APPEND = {("genome-tracks/karyoplot", "prepare"):
-          "\n\n# Colab: remember this drawing device for the next steps\nkp_dev <- dev.cur()"}
+          "\n\n# Colab: remember this drawing device for the next steps\nkp_dev <- dev.cur()",
+          # Colab is about three times slower than a laptop: 200,000 bands take
+          # four minutes to draw. Keep the 20,000 largest, pool the rest
+          ("communities/lineages", "prepare"): """
+
+# Colab: drawing all 200,000 bands takes about four minutes here. Keep the
+# 20,000 barcodes that reach the largest share at any passage as their own
+# bands, and pool the rest into one grey band. The shares above were taken
+# from all barcodes, so every time point still adds up to 100%
+peak <- do.call(c, unname(lapply(freq, function(f) apply(f, 1, max))))
+peak <- tapply(peak, names(peak), max)
+keep <- names(sort(peak, decreasing = TRUE))[1:20000]
+n_pooled <- length(peak) - length(keep)
+freq <- lapply(freq, function(f) {
+  own <- f[rownames(f) %in% keep, , drop = FALSE]
+  rbind(own, other = 1 - colSums(own))
+})
+sapply(freq, nrow)""",
+          ("communities/lineages", "colour"):
+          "\n\n# Colab: the pooled band is grey\nbarcode_col[\"other\"] <- \"#D9D9D9\""}
 
 # Colab has newer package versions than the book was built with. Where a
 # book line no longer runs there, the notebook changes only that line and
@@ -116,6 +135,41 @@ REPLACE = {
         "# Colab: enrichplot 2.0 names the clusters itself; the book's\n"
         "# cluster.params argument (enrichplot 1.x) was removed\n"
         "tree <- treeplot(lower, showCategory = 30, nCluster = 5)")],
+    ("association/gwasplot", "interactive"): [(
+        "  selfcontained = TRUE)\n\n"
+        "# saveWidget() leaves a folder of helper files; the page does not need it\n"
+        "unlink(\"figures/association/gwasplot-web_files\", recursive = TRUE)",
+        "  selfcontained = FALSE)\n\n"
+        "# Colab: packing the page into one file (selfcontained = TRUE) runs out\n"
+        "# of memory here. The page works as it is, with its helper folder\n"
+        "# gwasplot-web_files/ next to it: keep the two together")],
+    # Colab: 20,000 bands plus one pooled band (see APPEND above)
+    ("communities/lineages", "stack"): [(
+        "  f <- f[order(rownames(f)), ]",
+        "  # Colab: the pooled band goes at the bottom of the stack\n"
+        "  f <- f[order(rownames(f) != \"other\", rownames(f)), ]")],
+    ("communities/lineages", "export"): [(
+        "sort(f[, ncol(f)], decreasing",
+        "sort(f[rownames(f) != \"other\", ncol(f)], decreasing"), (
+        '  "Every one of the about 200,000 barcodes is its own band; there is no",\n'
+        '  "cutoff and no pooled remainder. Band thickness',
+        '  "The 20,000 barcodes that reach the largest share are each their own",\n'
+        '  "band; the other %s are pooled in the grey band at the bottom.",\n'
+        '  "Band thickness'), (
+        '  format(alive[["Chloramphenicol"]], big.mark = ","),',
+        '  format(n_pooled, big.mark = ","),\n'
+        '  format(alive[["Chloramphenicol"]], big.mark = ","),')],
+}
+
+# Prose that must follow a Colab change to the code: old text -> new text
+MD_FOUND: dict[str, int] = {}
+MD_REPLACE = {
+    "The recipe below draws the same picture by building the stacked polygons "
+    "itself, which takes under a minute.":
+    "The recipe below draws the same picture by building the stacked polygons "
+    "itself. **In Colab** it keeps the 20,000 barcodes that reach the largest "
+    "share as their own bands and pools the rest into one grey band; drawing "
+    "all 200,000 takes about four minutes here, this takes under a minute.",
 }
 
 # Scripts that draw with base/grid graphics into files instead of on screen:
@@ -411,6 +465,11 @@ cat(readLines("DATA-SOURCES.md", n = 12), sep = "\\n")"""),
         head.append(md("Download the bird tree directly from the authors' archive "
                        "(it is not redistributed by this course; see `DATA-SOURCES.md`)."))
         head.append(code(BIRDS))
+    for old, new in MD_REPLACE.items():
+        hit = [c for c in body if c["cell_type"] == "markdown" and old in "".join(c["source"])]
+        for c in hit:
+            c["source"] = "".join(c["source"]).replace(old, new).splitlines(True)
+        MD_FOUND[old] = MD_FOUND.get(old, 0) + len(hit)
     nb = {"cells": head + body,
           "metadata": {"kernelspec": {"name": "ir", "display_name": "R", "language": "R"},
                        "language_info": {"name": "R"},
@@ -442,3 +501,6 @@ list.files(dest)"""
 if __name__ == "__main__":
     for day, spec in DAYS.items():
         build(day, spec)
+    missing = [old for old in MD_REPLACE if not MD_FOUND.get(old)]
+    if missing:
+        raise SystemExit(f"MD_REPLACE text not found: {missing}")
