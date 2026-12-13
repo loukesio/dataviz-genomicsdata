@@ -73,6 +73,9 @@ DAYS = {
 GITHUB = {"ggcalor": "loukesio/ggcalor", "ggvolc": "loukesio/ggvolc",
           "gwasplot": "loukesio/gwasplot", "ggsynteny": "loukesio/ggsynteny",
           "barbac": "loukesio/barbac"}
+# Bioconductor packages a GitHub package needs: install_github() does not fetch
+# them, so the GitHub install fails unless they are installed first.
+GITHUB_BIOC_DEPS = {"barbac": ["GenomicAlignments", "Rsamtools"]}
 PREINSTALLED = {"ggplot2", "dplyr", "ragg", "scales", "systemfonts", "jsonlite",
                 "grid", "stats", "utils", "tools", "methods", "graphics",
                 "grDevices", "parallel", "tcltk", "splines", "stats4"}
@@ -95,6 +98,18 @@ APPEND = {("genome-tracks/karyoplot", "prepare"):
 # book line no longer runs there, the notebook changes only that line and
 # says so. (script, step) -> [(old text, new text)]
 REPLACE = {
+    ("heatmaps/complex", "annotate"): [(
+        "  Treatment = meta$condition, Donor = meta$donor,\n"
+        "  `Fragments (M)` = anno_barplot(",
+        "  Treatment = meta$condition, Donor = meta$donor,\n"
+        "  # Colab: on R 4.6 a name with brackets breaks the drawing; the label\n"
+        "  # below keeps the book's \"Fragments (M)\" on the figure\n"
+        "  Fragments = anno_barplot("), (
+        "    axis_param = list(gp = gpar(fontsize = 10))),\n"
+        "  col = list(Treatment = unlist(heat$treatment),",
+        "    axis_param = list(gp = gpar(fontsize = 10))),\n"
+        "  annotation_label = c(\"Treatment\", \"Donor\", \"Fragments (M)\"),\n"
+        "  col = list(Treatment = unlist(heat$treatment),")],
     ("enrichment/termmap", "tree"): [(
         "tree <- treeplot(lower, showCategory = 30, nCluster = 5,\n"
         "                 cluster.params = list(label_words_n = 3))",
@@ -319,7 +334,8 @@ def build(day: str, spec: dict) -> Path:
         pk |= packages((BOOK / s).read_text())
     pk -= PREINSTALLED
     gh = sorted(GITHUB[p] for p in pk if p in GITHUB)
-    bioc = sorted(p for p in pk if p not in GITHUB)
+    bioc = sorted({p for p in pk if p not in GITHUB} |
+                  {d for p in pk if p in GITHUB for d in GITHUB_BIOC_DEPS.get(p, [])})
 
     pins = "".join(
         f"\n# The book was made with {p} {v}; the newer version on Colab breaks one recipe\n"
