@@ -196,6 +196,33 @@ SHOW_AFTER = {
 }
 
 
+# Every step that builds or changes a plot shows it (the book scripts only
+# save figures to files). Sized like the figure the script saves.
+ASSIGN = re.compile(r"^([A-Za-z.][A-Za-z0-9._]*)\s*(?:<-|=)\s", re.M)
+
+
+def script_size(text: str) -> tuple[float, float] | None:
+    """Size of the last ggsave() in the text that names one (the main figure)."""
+    for m in reversed(list(re.finditer(r"ggsave\(", text))):
+        call = text[m.end():m.end() + 400]
+        w = re.search(r"width\s*=\s*([\d.]+)", call)
+        h = re.search(r"height\s*=\s*([\d.]+)", call)
+        if w and h:
+            return float(w.group(1)), min(float(h.group(1)), 11.0)
+    return None
+
+
+def show_plots(src: str, size: tuple[float, float]) -> str:
+    names = list(dict.fromkeys(reversed(ASSIGN.findall(src))))[::-1]
+    shown = set(re.findall(r"^\s*(?:print\()?([A-Za-z.][A-Za-z0-9._]*)\)?\s*$", src, re.M))
+    names = [n for n in names if n not in shown]
+    if not names:
+        return ""
+    w, h = script_size(src) or size or (9.0, 6.0)
+    return (f"\n\n# Colab: show the plot this step built or changed\n"
+            f"show_plot(width = {w:g}, height = {h:g})")
+
+
 # ---------------------------------------------------------------- notebook cells
 def md(text: str) -> dict:
     return {"cell_type": "markdown", "metadata": {}, "source": text.strip("\n").splitlines(True)}
@@ -288,8 +315,10 @@ def chapter_cells(qmd: Path, keep: list[str] | None, shown: set[str]):
                         if old not in src:
                             raise SystemExit(f"REPLACE text not found in {key}")
                         src = src.replace(old, new)
-                    cells.append(code(PREPEND.get(key, "") + src + APPEND.get(key, "")
-                                      + SHOW_AFTER.get(key, "")))
+                    src = PREPEND.get(key, "") + src + APPEND.get(key, "")
+                    if key not in SHOW_AFTER:
+                        src += show_plots(src, script_size(script_path(name).read_text()))
+                    cells.append(code(src + SHOW_AFTER.get(key, "")))
                     shown.add(name)
             else:
                 chunk.append(line)
@@ -535,6 +564,22 @@ setwd("/content/course")
 # Make the book fonts available to every plotting device
 system("mkdir -p ~/.fonts && cp assets/fonts/*.ttf ~/.fonts/ && fc-cache -f")
 options(repr.plot.width = 9, repr.plot.height = 6, repr.plot.res = 150)
+
+# Show the plots the last step created or changed, at the size the book
+# saves them. Plots that did not change are not shown again.
+if (!exists(".seen")) .seen <- new.env()
+show_plot <- function(width = 9, height = 6) {{
+  for (v in ls(globalenv())) {{
+    x <- get(v, envir = globalenv())
+    if (!inherits(x, c("gg", "ggplot", "ggplot2::ggplot"))) next
+    if (identical(x, .seen[[v]])) next
+    assign(v, x, envir = .seen)
+    f <- tempfile(fileext = ".png")
+    ggplot2::ggsave(f, x, width = width, height = height, dpi = 100,
+                    device = ragg::agg_png, bg = "white")
+    IRdisplay::display_png(file = f)
+  }}
+}}
 
 # Some packages measure text on an invisible PDF device, which only knows
 # standard fonts: give the book fonts standard metrics there (no warnings).
