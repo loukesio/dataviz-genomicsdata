@@ -368,8 +368,94 @@ def trim_dangling(cells):
 
 
 # ---------------------------------------------------------------- notebook
+# ---------------------------------------------------------------- day 1, section 0
+# ggplot2 from zero: the same six steps as the intro deck, on the PBMC 3k cells.
+# Not from the book (the book assumes ggplot2); written for this course.
+BASICS = [
+    ("md", """## The grammar in five words
+
+Every plot this week is built from the same layers: **data**, **aesthetics** (`aes()`, which column goes where), a **geom** (how each row is drawn), **scales** (how values become positions and colours) and a **theme** (everything that is not data). Each `+` adds one layer.
+
+**The data.** PBMC 3k from 10x Genomics: 2,638 blood cells from one healthy donor, sorted into eight cell types, with the expression of ten marker genes (log-normalised). Each row is one cell."""),
+    ("code", """# Load ggplot2
+library(ggplot2)
+
+# One row per cell: its cell type and ten marker genes
+cells <- read.csv("data/pbmc3k/derived/marker-expression.csv")
+head(cells)
+table(cells$cell_type)"""),
+    ("md", "#### Step 1 · Data and aesthetics: an empty canvas\n\n`ggplot()` takes the table; `aes()` says which column goes on which axis. Nothing is drawn yet: we have said *what*, not *how*."),
+    ("code", """ggplot(cells, aes(x = LYZ, y = cell_type))"""),
+    ("md", "#### Step 2 · A geom draws the data\n\nThe box is the middle half of the cells, the thick line the median; dots are cells far from the box."),
+    ("code", """ggplot(cells, aes(x = LYZ, y = cell_type)) +
+  geom_boxplot()"""),
+    ("md", "#### Step 3 · Show every cell, not only the box\n\n`geom_jitter()` draws every cell, shaken a little so they do not hide each other. `outlier.shape = NA` stops the box drawing those cells twice. Look at the megakaryocytes and dendritic cells: their boxes rest on only 15 and 37 cells."),
+    ("code", """ggplot(cells, aes(x = LYZ, y = cell_type)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(height = 0.2, size = 0.6, alpha = 0.3)"""),
+    ("md", "#### Step 4 · Colour: map it, then choose the scale\n\nInside `aes()`, colour comes **from a column**. The `scale_` chooses the colours: viridis stays readable in grey and for colour-blind readers. Here colour repeats the rows, which is fine for learning the step; later each colour gets one job."),
+    ("code", """ggplot(cells, aes(x = LYZ, y = cell_type)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(aes(colour = cell_type),
+              height = 0.2, size = 0.6, alpha = 0.4) +
+  scale_colour_viridis_d(end = 0.9, guide = "none")"""),
+    ("md", "#### Step 5 · Words: a title that says the finding\n\n`labs()` writes every word on the plot: the title states the result, the axis the unit, the caption the source. `y = NULL` removes a label the cell names already make clear."),
+    ("code", """ggplot(cells, aes(x = LYZ, y = cell_type)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(aes(colour = cell_type),
+              height = 0.2, size = 0.6, alpha = 0.4) +
+  scale_colour_viridis_d(end = 0.9, guide = "none") +
+  labs(title = "LYZ marks monocytes and dendritic cells",
+       x = "LYZ expression (log-normalised)", y = NULL,
+       caption = "PBMC 3k · 10x Genomics · 2,638 cells")"""),
+    ("md", "#### Step 6 · A theme for everything that is not data\n\n`theme_minimal()` is a starting look; `theme()` changes single parts. Save the plot in a variable so you can add to it or save it."),
+    ("code", """p <- ggplot(cells, aes(x = LYZ, y = cell_type)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(aes(colour = cell_type),
+              height = 0.2, size = 0.6, alpha = 0.4) +
+  scale_colour_viridis_d(end = 0.9, guide = "none") +
+  labs(title = "LYZ marks monocytes and dendritic cells",
+       x = "LYZ expression (log-normalised)", y = NULL,
+       caption = "PBMC 3k · 10x Genomics · 2,638 cells") +
+  theme_minimal(base_size = 14) +
+  theme(panel.grid.major.y = element_blank(),
+        plot.title = element_text(face = "bold"))
+p
+
+# Save it as a file (it appears in the Files panel on the left)
+ggsave("lyz-by-cell-type.png", p, width = 7, height = 5, dpi = 200, bg = "white")"""),
+    ("md", "#### Same data, another geom\n\nKeep the data and `aes()`; change the geom and you get a different plot."),
+    ("code", """# One number: how is LYZ spread over all cells?
+ggplot(cells, aes(x = LYZ)) +
+  geom_histogram(bins = 30)
+
+# Two numbers: does LYZ go with CST3, another monocyte marker?
+ggplot(cells, aes(x = CST3, y = LYZ)) +
+  geom_point(size = 0.6, alpha = 0.3)
+
+# A count per group: how many cells of each type?
+ggplot(cells, aes(y = cell_type)) +
+  geom_bar()"""),
+    ("md", """#### Your turn
+
+1. Copy the Step 6 code into the empty cell below and change `LYZ` to `MS4A1`. Which cells light up? (MS4A1 codes for CD20, the protein targeted by the cancer drug rituximab.)
+2. Change the title so it says what you see.
+3. Swap `geom_boxplot()` for `geom_violin()`.
+4. The other markers: `GNLY`, `NKG7`, `CST3`, `CD79A`, `CD3E`, `IL7R`, `S100A8`, `FCGR3A`. Pick one and find its cell type."""),
+    ("code", """# Your plot here
+"""),
+]
+
+
+def basics_cells() -> list[dict]:
+    return [md(t) if kind == "md" else code(t) for kind, t in BASICS]
+
+
 def build(day: str, spec: dict) -> Path:
     body, all_scripts = [], set()
+    if day == "day1":
+        body.append(md("# 0. ggplot2 from zero"))
+        body += basics_cells()
     for k, (title, chapters) in enumerate(spec["topics"], 1):
         cells, shown = topic_cells(chapters)
         if not any(c["cell_type"] == "code" for c in cells):
@@ -451,16 +537,35 @@ system("mkdir -p ~/.fonts && cp assets/fonts/*.ttf ~/.fonts/ && fc-cache -f")
 options(repr.plot.width = 9, repr.plot.height = 6, repr.plot.res = 150)
 
 # Some packages measure text on an invisible PDF device, which only knows
-# standard fonts: give the book fonts standard metrics there (no warnings)
-pdfFonts(`Roboto Condensed` = pdfFonts()$Helvetica, `Roboto Mono` = pdfFonts()$Courier,
-         Asap = pdfFonts()$Helvetica)
-postscriptFonts(`Roboto Condensed` = postscriptFonts()$Helvetica,
-                `Roboto Mono` = postscriptFonts()$Courier, Asap = postscriptFonts()$Helvetica)
+# standard fonts: give the book fonts standard metrics there (no warnings).
+# Only once per session: R refuses to register a font name twice
+if (!"Asap" %in% names(pdfFonts())) {{
+  pdfFonts(`Roboto Condensed` = pdfFonts()$Helvetica, `Roboto Mono` = pdfFonts()$Courier,
+           Asap = pdfFonts()$Helvetica)
+  postscriptFonts(`Roboto Condensed` = postscriptFonts()$Helvetica,
+                  `Roboto Mono` = postscriptFonts()$Courier, Asap = postscriptFonts()$Helvetica)
+}}
 # The book saves each figure into a folder per chapter
 for (d in c({", ".join(json.dumps("figures/" + d) for d in sorted(figdirs))}))
   dir.create(d, recursive = TRUE, showWarnings = FALSE)
 cat(readLines("DATA-SOURCES.md", n = 12), sep = "\\n")"""),
     ]
+    # Where the data lives, and how to add your own (after Setup 2, every day)
+    head.append(md(f"""## Where your data lives
+
+Setup 2 unzipped today's data into the folder `/content/course`, and every cell below reads from there. Open it in the **folder icon** on the left.
+
+- `data/<dataset>/`: one folder per dataset, each with a `PROVENANCE.txt` that says exactly where the files came from. `derived/` holds the tables the plots read; some datasets also keep a `source/` folder with what we downloaded.
+- `DATA-SOURCES.md`: the paper, the accession and what we did, for every dataset.
+
+**Your own data.** Drag a file (CSV, TSV) onto the folder panel; it lands in `/content`, so read it with its full path, e.g. `read.csv("/content/my-data.csv")`. Colab deletes uploaded files when the session ends: keep your copy.
+
+**Take it home.** The same folder as one zip: [{day}-data.zip]({zip_url}). Unzip it and set that folder as your working directory in RStudio (skip the Colab-only `setwd()` lines): the data paths in this notebook then work unchanged."""))
+    head.append(code("""# Today's datasets: one folder each
+list.files("data")
+
+# Inside one of them
+list.files(file.path("data", list.files("data")[1]), recursive = TRUE)"""))
     if day == "day3":
         head.append(md("Download the bird tree directly from the authors' archive "
                        "(it is not redistributed by this course; see `DATA-SOURCES.md`)."))
