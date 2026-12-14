@@ -1,0 +1,48 @@
+Swiss-Prot annotation of two species that g:Profiler does not include
+=======================================================================
+Made 15 Dec 2026 for the course "Genomics Data Visualisation with R".
+
+Proteins (all predicted proteins of each genome):
+  Polar cod, Boreogadus saida
+    NCBI GCA_964260565.1 (borsaiasm), annotation submitted by the
+    Earth Biogenome Project Norway, 2024: 39,969 proteins, one per gene.
+  Two-spotted cricket, Gryllus bimaculatus
+    NCBI GCA_017312745.1 (Gbim_1.0), annotation submitted by Tokushima
+    University, 2022: 25,032 proteins in 17,871 genes.
+
+Reference: UniProtKB/Swiss-Prot (reviewed entries), current release
+downloaded 14 Dec 2026 from ftp.uniprot.org (uniprot_sprot.fasta.gz).
+
+What we did
+  1. DIAMOND 2.2.9 blastp, --sensitive, e-value <= 1e-5, up to 50 hits
+     per protein (scripts/01_diamond.sh).
+  2. Per gene, the best hit by bit score: in any species, in human
+     (taxon 9606), and in the closest model organism g:Profiler has:
+     zebrafish (7955) for the cod, Drosophila melanogaster (7227) for
+     the cricket. Several proteins of one gene: the best one counts.
+  3. g:Convert (gprofiler2 0.2.4) turned those UniProt accessions into
+     Ensembl gene IDs, symbols and descriptions, one gene per accession
+     (scripts/02_annotate.R).
+
+Files
+  cod-swissprot-annotation.csv, cricket-swissprot-annotation.csv
+    one row per gene. Columns:
+    gene_id, protein_id, product (name given by the genome annotation;
+      empty for the polar cod, which submitted no names)
+    best_*  : best hit anywhere: UniProt accession, protein name, species,
+              % identity, % of our protein covered, e-value
+    human_* : best human hit: accession, % identity, e-value, Ensembl gene,
+              symbol, description
+    model_* : the same for zebrafish (cod) or Drosophila (cricket)
+    Empty cell = no hit, or no Ensembl gene for that accession.
+  cod-demo-proteins.faa, cricket-demo-proteins.faa
+    20 real proteins of each species, to run DIAMOND yourself in Colab.
+
+Coverage
+  polar cod: 23,931 of 39,969 genes hit Swiss-Prot; 23,180 have a human
+             Ensembl gene, 6,101 a zebrafish one.
+  cricket:   10,090 of 17,871 genes hit Swiss-Prot; 9,121 have a human
+             Ensembl gene, 5,684 a Drosophila one.
+
+A best hit is a similar protein, not a proven orthologue: read it as
+"this gene probably does something like ...".
