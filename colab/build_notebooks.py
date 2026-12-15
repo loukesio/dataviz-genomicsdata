@@ -186,6 +186,284 @@ TOPIC_INTRO = {
         "where the number of gene copies differs between people, and the genes shared or missing across 27 "
         "*Pseudomonas* species.",
 }
+# Read-aloud intro before each plot: what it is, where it is used, what our data shows.
+PLOT_INTRO = {
+    # Day 1
+    "The grammar in five words":
+        "A box plot shows how a measurement is spread in each group: the box is the middle half of the values, "
+        "the line the median, the dots the far values; adding every point shows how many cells each box rests "
+        "on. It is used everywhere to compare groups. Here: expression of the gene LYZ in 2,700 blood immune "
+        "cells (PBMC 3k), by cell type; LYZ is high in monocytes.",
+    "Load the data":
+        "First we build the volcano plot by hand in ggplot2, so every choice is visible: the cut-offs, the "
+        "colours for up and down, and which genes get a name. Each point is one gene from the airway "
+        "experiment: x is its log2 fold change after dexamethasone, y its -log10 adjusted p-value.",
+    "Volcano plots":
+        "The same volcano with ggvolc, a package that draws it in one call and adds what papers need on top: "
+        "labels for the top genes, counts of up and down genes, colour-blind-safe palettes, whole gene sets "
+        "highlighted, and several result tables side by side. Here: the airway results again, with two "
+        "Reactome pathways highlighted (smooth muscle contraction goes up, cytosolic tRNA aminoacylation goes "
+        "down), and DESeq2's estimates next to shrunken ones that pull uncertain fold changes towards zero.",
+    "Samples":
+        "PCA of samples: each dot is one RNA-seq sample, placed along the two directions (principal "
+        "components) in which the samples differ most. It is the routine quality check of bulk RNA-seq: do "
+        "replicates group, does the treatment separate the samples, is there a batch or an outlier? Here: the "
+        "8 airway cultures. PC1 separates untreated from dexamethasone-treated cultures; PC2 separates the "
+        "donors, D3 most of all.",
+    "Cells":
+        "Each dot is one cell. PCA, t-SNE and UMAP all put cells with similar expression close together, but "
+        "they keep different things: PCA keeps large distances, t-SNE and UMAP keep neighbourhoods, so the "
+        "sizes of clusters and the gaps between them should not be over-read. These maps are the first figure "
+        "of almost every single-cell RNA-seq study. Here: the same 2,700 blood immune cells (PBMC 3k) in all "
+        "three maps, coloured by cell type.",
+    "A genome-browser view of one locus":
+        "A genome-browser view stacks tracks along one stretch of a chromosome: the signal (how many reads), "
+        "the called peaks, and the genes underneath, like IGV or the UCSC browser but drawn in R. It is used "
+        "to show the evidence at one gene or region. Here: 200 kb around *CD19* in the B-cell line GM12878; "
+        "almost every H3K4me3 peak sits on the start of a gene, while CTCF gives a few narrow, tall spikes, "
+        "mostly between genes.",
+    "Every gene at once: profiles, heatmaps and distances":
+        "One locus is an anecdote. To see the genome-wide pattern, line up every gene at its start and average "
+        "the signal (a profile), show every gene as one row (a heatmap), and measure how far each peak lies "
+        "from the nearest gene start. These are standard figures of ChIP-seq and ATAC-seq papers (deepTools "
+        "draws them). Here: CTCF and H3K4me3 in GM12878 around every protein-coding gene start.",
+    "A first look across databases":
+        "g:Profiler tests one gene list against many databases at once (GO, KEGG, Reactome, transcription-"
+        "factor motifs and more); its overview plot shows every tested term as a dot, grouped by database, "
+        "higher for smaller p-values. It is a quick first look before choosing what to show in detail. Here: "
+        "the airway genes that dexamethasone changes.",
+    "Fold-enrichment dot plot":
+        "A dot plot of the top enriched terms: position shows the fold enrichment (how many more of the term's "
+        "genes are on the list than expected), dot size the number of genes, colour the adjusted p-value. It "
+        "is the most common enrichment figure in papers. Here: the GO terms enriched among the airway genes "
+        "that dexamethasone changes.",
+    "The genes behind a term":
+        "An enriched term does not say whether the whole process moved or only a few of its genes. Gene strips "
+        "show every gene of a term as a mark on the fold-change axis, so you see how many went up, how many "
+        "down and how many did not move. Here: the genes of the top airway terms, placed by their change "
+        "after dexamethasone.",
+    "Gene set enrichment analysis":
+        "GSEA needs no cut-off: it ranks all genes by their change and asks whether the genes of a set crowd "
+        "at the top or the bottom of the ranking. The running-score plot shows the walk down the ranking and "
+        "where the set's genes fall. It is used when the changes are small but coordinated. Here: all airway "
+        "genes ranked by their response to dexamethasone, with Reactome pathways such as smooth muscle "
+        "contraction (up) and cytosolic tRNA aminoacylation (down).",
+    "Gene–term network":
+        "A gene-term network (cnetplot) draws each term as a hub joined to its genes, the genes coloured by "
+        "fold change, so you see which genes put each term on the list and which genes the terms share. Here: "
+        "the top airway terms and their dexamethasone-changed genes.",
+    "Map of related terms":
+        "Enrichment lists are full of near-duplicate terms. The term map (emapplot) joins terms that share "
+        "genes, and the tree (treeplot) clusters them, so a group of related terms reads as one finding. "
+        "Here: the enriched airway GO terms, grouped into a few clusters.",
+    "GO themes":
+        "rrvgo groups GO terms by meaning, using the structure of GO itself, and a treemap draws each group as "
+        "a rectangle sized by its significance, so a long list becomes a few themes. It is used to summarise "
+        "GO results in a paper. Here: the 80 enriched airway GO terms.",
+    "A pathway, gene by gene":
+        "A pathway view draws the genes of one pathway as a network, each gene coloured by its fold change, "
+        "to show where in the pathway the change happens. Pathway figures (Reactome, KEGG) are common in "
+        "papers. Here: one Reactome pathway with the airway genes coloured by their response to "
+        "dexamethasone.",
+    "Basic and clustered heatmaps":
+        "A heatmap shows a genes x samples table as colours; clustering reorders rows and columns so that "
+        "similar ones sit together, with trees on the side. It is the everyday figure for expression across "
+        "samples. Here: the 20 most variable airway genes across the 8 cultures, scaled per gene, with "
+        "treatment and donor labels: do these genes share patterns?",
+    "Complex annotated heatmaps":
+        "ComplexHeatmap lines up extra information around the heatmap: sample annotations (treatment, donor, "
+        "read depth), splits and gene trees. It is used when expression must be read against what we know "
+        "about the samples. Here: ten glucocorticoid-response genes such as *FKBP5*, *TSC22D3* and *KLF15* "
+        "switch with treatment, and five Y-chromosome genes are on only in donor D2.",
+    "Heatmaps as a grammar of cells · ggcalor":
+        "ggcalor (our own package) draws heatmaps as ordinary ggplots: clustering, splits and annotation "
+        "tracks are added with `+`, so ggplot2 scales, themes and `labs()` work, and cells have a fixed size "
+        "in millimetres. It also draws OncoPrints and waffles on the same grid. Here: this topic's figures, "
+        "redrawn with ggcalor.",
+    "Genetic alterations · OncoPrint":
+        "An OncoPrint is a grid of genes x tumours in which each cell shows which alteration a tumour carries "
+        "in that gene (mutation, amplification, deletion), with bars counting them per gene and per tumour. "
+        "It is the standard summary figure of cancer genomics; cBioPortal draws them. Here: 26 Ras/Raf/MEK "
+        "signalling genes in 172 lung adenocarcinomas from TCGA. A blank cell means no recorded event, not "
+        "proven normal.",
+    "Waffle plots · sample counts":
+        "A waffle plot draws one square per sample, coloured by group, so exact counts are visible and add up "
+        "to the whole, which is easier to read than a pie chart. It is used for the make-up of a cohort. Here: "
+        "the 172 lung tumours, grouped by the alterations they carry.",
+    # Day 2
+    "Admixture bars":
+        "An admixture (STRUCTURE) plot: one thin bar per person, split into the shares of K ancestry "
+        "components estimated from their genotypes, with people grouped by population. It is the standard "
+        "figure of population genetics. Here: 2,504 people from 26 populations (1000 Genomes), from 16,427 "
+        "SNPs; the components are statistical clusters, not 'races'.",
+    "Composition":
+        "Composition bars: one bar per sample, split into the shares of the most common taxa, the rest pooled "
+        "as 'Other'. It is the standard figure of 16S and metagenome studies. Here: four artificial human guts "
+        "seeded with the same stool sample and sequenced daily for 19 days, showing seven genera such as "
+        "*Bacteroides* and *Alistipes* and how their shares shift over time and between vessels.",
+    "Lineages":
+        "A lineage plot stacks every barcoded lineage as a band whose thickness is its share of the population "
+        "at each time point, so you can watch lineages grow, shrink and take over. It is used in experimental "
+        "evolution and lineage tracing. Here: about 200,000 barcoded *E. coli* lineages over 180 generations, "
+        "with and without a drug; with the drug, one lineage grows to 35% of the population. Colab draws the "
+        "20,000 largest and pools the rest.",
+    "Diversity":
+        "A diversity time series plots one number per sample against time: Shannon diversity is high when the "
+        "reads are spread over many taxa and low when a few dominate. It is used in microbiome and evolution "
+        "studies, with the replicates showing how much is noise. Here: the four artificial guts over time.",
+    "Ordination":
+        "An ordination (principal coordinates) places each sample so that samples with similar communities "
+        "lie close together, computed from a distance between communities; it is the community version of "
+        "PCA and a standard microbiome figure. Here: every sample of the four artificial guts. Do the four "
+        "guts end up with the same community?",
+    "Small multiples":
+        "Small multiples draw one small panel per gene with the same axes, so many time courses can be "
+        "compared at a glance; ribbons show the spread of the replicates. They are used for time-course "
+        "expression. Here: fission yeast genes over 180 minutes of osmotic stress in two strains, chosen "
+        "because their response over time differs most between the strains.",
+    "Co-expression":
+        "A scatter plot of one gene's expression against another's, one point per sample, with a fitted "
+        "line, asks how closely two genes move together. It is used to check co-regulation. Here: two "
+        "neighbouring fission yeast genes across all samples of the stress time course.",
+    "Alignment tiles":
+        "An alignment drawn as tiles: one row per sequence, one column per position, coloured by base, often "
+        "showing only where a sequence differs from the consensus. It is used to check an alignment before "
+        "building a tree and to show mutations. Here: 15 wood mouse cytochrome *b* sequences; most columns are "
+        "identical, so the differences stand out.",
+    "Variable sites along the gene":
+        "A lollipop track marks each variable site along the gene, and bars count them by codon position. "
+        "Third positions often change the DNA without changing the protein, so they vary most. Here: the 56 "
+        "variable sites of the wood mouse cytochrome *b*: 42 at third positions, 9 at first and 5 at second.",
+    "GWAS plots from one package · gwasplot":
+        "gwasplot (our own package) draws the standard GWAS figures from one table of summary statistics, and "
+        "an interactive web page to explore them. Here: the body-mass-index GWAS of the GIANT consortium, its "
+        "columns renamed to what gwasplot expects.",
+    "Manhattan":
+        "Each SNP is a dot at its position on the chromosomes, its height -log10 p; the dashed line is "
+        "genome-wide significance, p = 5 x 10^-8. Towers are associated loci, labelled with the nearest gene "
+        "(a position, not proof of the causal gene). Here: body-mass index in up to 339,224 people; the "
+        "tallest tower is at *FTO* on chromosome 16 (p = 2 x 10^-158), then *MC4R* and *TMEM18*.",
+    "Q–Q":
+        "A Q-Q plot sorts all p-values and plots each against the value expected if no SNP were associated; "
+        "both axes are -log10 p. With no signal the points follow the diagonal inside the grey 95% band. "
+        "Points that leave the line only at the far right are a few strong loci; a curve that lifts off early "
+        "is broad inflation, summed up by the genomic inflation factor lambda (1 means none). Here: the BMI "
+        "curve leaves the line from an expected value of about 1 and rises in steps at strong loci such as "
+        "*FTO*; lambda is 1.11. Many small real effects or confounding such as population structure can cause "
+        "this, and the Q-Q plot alone cannot tell them apart.",
+    "Whole-genome tracks":
+        "Several tracks share one genome coordinate: GC content in windows, genes on the two strands, and the "
+        "genome's regions (the large and small single-copy regions and the two inverted repeats). It is used "
+        "to describe small genomes such as organelles, bacteria and viruses. Here: the chloroplast genomes of "
+        "*Arabidopsis*, tobacco and rice; GC content peaks over the inverted repeats.",
+    "Gene neighbourhood":
+        "A gene map of one region, each gene an arrow pointing in its direction, zoomed in until every gene "
+        "can be named. It is used to show operons, gene clusters and what lies around a hit. Here: the "
+        "*Arabidopsis* chloroplast genome from 100 to 111 kb, the genes under the GC peak.",
+    "Coverage along a whole genome":
+        "A coverage plot shows how many sequencing reads cover each position, averaged in windows along the "
+        "genome. It is used to check sequencing and to find deletions (drops to zero) and duplications "
+        "(raised coverage). Here: 1.4 million Illumina reads of *Pseudomonas fluorescens* SBW25 on its own "
+        "genome, all reads against uniquely placed reads; the deepest drops sit on the rRNA genes and other "
+        "repeated DNA, where a read cannot be placed uniquely.",
+    "Zoom in to single bases":
+        "The same coverage at single-base resolution over one region, with the genes underneath, like a "
+        "genome browser. Here: the first rRNA operon of SBW25, all reads against uniquely placed reads, which "
+        "shows why repeated genes lose their unique reads.",
+    # Day 3
+    "Tree with support":
+        "A phylogenetic tree with bootstrap support at each split: the percentage of resampled alignments "
+        "that recover that group. Values near 100 are well supported; low values should not be trusted. "
+        "Here: a neighbour-joining tree of 15 wood mouse cytochrome *b* sequences; few splits are certain, "
+        "and one group reappears in 99% of resamplings.",
+    "Tree with evidence":
+        "The tree next to its alignment, row by row, so the shared differences that support each group are "
+        "visible. It is used to show the data behind a tree. Here: the wood mouse tree and its variable sites.",
+    "Tree with silhouettes":
+        "A tree with a silhouette at each tip, so readers recognise a mouse or a fly faster than its Latin "
+        "name. It is used in talks, teaching and papers that span many species. Here: 12 model organisms, "
+        "their relationships from the Open Tree of Life and their silhouettes from PhyloPic.",
+    "A dated tree of birds":
+        "A dated tree: branch lengths are time, so you can read when lineages split, with intervals for the "
+        "uncertainty; a half-circle layout fits hundreds of tips. It is used in macroevolution. Here: 363 "
+        "bird species from whole genomes (Stiller et al. 2024), compared with the asteroid impact 66 million "
+        "years ago.",
+    "The ring":
+        "circlize builds a Circos plot track by track: sectors for the genome, rings for genes and GC content, "
+        "and chords across the middle. Here: a chloroplast genome, with chords joining each gene to its copy "
+        "in the other inverted repeat; the two copies carry the same 17 genes in mirror order.",
+    "The linear check":
+        "An arc diagram lays the genome flat and draws an arc from each gene to its copy, to check what the "
+        "ring shows without the circular distortion. Here: the inverted-repeat genes; the arcs show that the "
+        "copies mirror each other, and how far apart they are.",
+    "The ring with ggsynteny":
+        "ggsynteny (our own package) draws synteny rings in one call and returns a ggplot, so titles, themes "
+        "and `ggsave()` work as usual, and it can put several genomes on one ring. Here: the same inverted "
+        "repeat, then several chloroplast genomes on one ring.",
+    "Venn":
+        "A Venn diagram shows overlapping lists as overlapping circles, with a count in each region; it stays "
+        "readable for two or three lists. It is used to compare gene lists, variant calls or conditions. Here: "
+        "the genes that dexamethasone turns up in three of the four airway donors.",
+    "UpSet":
+        "An UpSet plot replaces the circles with bars, one per exact combination of lists, and dots underneath "
+        "that say which lists are in each combination; it scales to many lists. Here: all four airway donors; "
+        "173 genes respond only in donor D3, and 154 respond in all four.",
+    "Collinear blocks":
+        "Genomes as horizontal bars with ribbons joining collinear blocks, stretches with the same genes in "
+        "the same order; a twisted ribbon is an inversion. It is the standard figure of comparative genomics. "
+        "Here: the chloroplast genomes of *Arabidopsis*, tobacco and rice. Genes of the inverted repeat occur "
+        "twice, so they are left out.",
+    "Gene by gene":
+        "Microsynteny zooms into one block gene by gene, with arrows for strand, so you see exactly which "
+        "genes sit inside a rearrangement; an inversion also flips their direction. Here: the genes inside "
+        "the inversion between the chloroplast genomes.",
+    "Genomes, genes and links in one grammar":
+        "gggenomes draws whole genomes, their genes and the links between neighbouring genomes as ggplot "
+        "layers, then changes the view with verbs: `focus()` zooms to the genes you name, `flip()` turns a "
+        "genome end to end. Here: the three chloroplast genomes, zoomed into the rearranged stretch.",
+    "The karyotype":
+        "An ideogram draws each human chromosome as a bar with its staining bands and centromere: the frame on "
+        "which genome-wide results are placed. It is used in cytogenetics and to summarise results. Here: the "
+        "hg38 chromosomes with their bands from UCSC.",
+    "Results on the map":
+        "Results placed on the ideogram: a dot above the chromosome at each result, and labelled markers for "
+        "the most important ones. Here: the 88 lead SNPs of Day 2's body-mass-index GWAS, six of them labelled "
+        "with the loci named in the Manhattan plot.",
+    "A pangenome graph of the human C4 region":
+        "A pangenome graph drawn as a 2-D layout: sequence shared by all genomes forms one path, and stretches "
+        "that differ form loops and bubbles; a haplotype with two copies of a stretch walks it twice. It is "
+        "used where one reference genome hides variation. Here: the *C4* complement gene region on chromosome "
+        "6, from 90 haplotypes (GRCh38, CHM13 and both copies of 44 people); the number of *C4* copies differs "
+        "between people.",
+    "The gene view: 27 *Pseudomonas* species":
+        "For bacteria a pangenome is usually described by gene families: which genome has which family (a "
+        "presence/absence table), and how many families are core (in every genome), shell or cloud (in few). "
+        "It is a standard figure of bacterial genomics. Here: 27 complete genomes of the *Pseudomonas "
+        "fluorescens* group, including SBW25 from Day 2, clustered with Panaroo; a small core and a large "
+        "cloud.",
+}
+
+
+def add_plot_intros(day, cells):
+    """Put PLOT_INTRO under the first heading of that name in this day's notebook."""
+    used = set()
+    for c in cells:
+        if c["cell_type"] != "markdown":
+            continue
+        out = []
+        for line in "".join(c["source"]).split("\n"):
+            out.append(line)
+            m = re.match(r"#{2,4} (.+)$", line)
+            if m and m.group(1).strip() in PLOT_INTRO and m.group(1).strip() not in used:
+                used.add(m.group(1).strip())
+                out += ["", f"> **About this plot.** {PLOT_INTRO[m.group(1).strip()]}", ""]
+        c["source"] = "\n".join(out).splitlines(True)
+    INTRO_USED.update(used)
+
+
+INTRO_USED = set()
+
+
 SHARED = ["scripts/shared/theme.R", "scripts/shared/complex-layout.R",
           "scripts/shared/heatmap-layout.R"]
 
@@ -623,9 +901,10 @@ def build(day: str, spec: dict) -> Path:
     for s in SHARED:
         pk |= packages((BOOK / s).read_text())
     pk -= PREINSTALLED
-    gh = sorted(GITHUB[p] for p in pk if p in GITHUB)
+    # Every day installs all of the course's own packages, used today or not
+    gh = sorted(GITHUB.values())
     bioc = sorted({p for p in pk if p not in GITHUB} |
-                  {d for p in pk if p in GITHUB for d in GITHUB_BIOC_DEPS.get(p, [])})
+                  {d for p in GITHUB for d in GITHUB_BIOC_DEPS.get(p, [])})
 
     pins = "".join(
         f"\n# The book was made with {p} {v}; the newer version on Colab breaks one recipe\n"
@@ -751,6 +1030,7 @@ list.files(file.path("data", list.files("data")[1]), recursive = TRUE)"""))
         for c in hit:
             c["source"] = "".join(c["source"]).replace(old, new).splitlines(True)
         MD_FOUND[old] = MD_FOUND.get(old, 0) + len(hit)
+    add_plot_intros(day, body)
     nb = {"cells": head + body,
           "metadata": {"kernelspec": {"name": "ir", "display_name": "R", "language": "R"},
                        "language_info": {"name": "R"},
@@ -785,3 +1065,6 @@ if __name__ == "__main__":
     missing = [old for old in MD_REPLACE if not MD_FOUND.get(old)]
     if missing:
         raise SystemExit(f"MD_REPLACE text not found: {missing}")
+    unused = sorted(set(PLOT_INTRO) - INTRO_USED)
+    if unused:
+        raise SystemExit(f"PLOT_INTRO headings not found: {unused}")
