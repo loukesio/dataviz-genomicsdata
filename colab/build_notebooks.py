@@ -83,12 +83,107 @@ PREINSTALLED = {"ggplot2", "dplyr", "ragg", "scales", "systemfonts", "jsonlite",
 # the newer version on Colab breaks a book recipe. Pure-R source tarballs.
 PIN = {"ComplexHeatmap": ("2.24.1",
        "https://bioconductor.org/packages/3.21/bioc/src/contrib/ComplexHeatmap_2.24.1.tar.gz")}
+# Read-aloud intro before each topic: what the plot is, where it is used, what our data shows.
+TOPIC_INTRO = {
+    "Volcano plots":
+        "A volcano plot puts every gene on one chart: how much its expression changed (log2 fold change, x) "
+        "against how sure we are of that change (-log10 adjusted p-value, y). The largest, most certain changes "
+        "sit in the two top corners. It is the standard first figure of almost every RNA-seq or proteomics "
+        "comparison. Here: airway smooth-muscle cells from four human donors, untreated vs. treated with the "
+        "asthma drug dexamethasone, and the plot shows which genes the drug turns up and which it turns down.",
+    "Dimension reduction: PCA, t-SNE, UMAP":
+        "PCA, t-SNE and UMAP squeeze thousands of genes into two axes, so that samples or cells with similar "
+        "expression land close together. PCA is the usual check of samples (does the treatment separate them, "
+        "or the batch, or an outlier?); t-SNE and UMAP are the maps of single-cell studies, where each island "
+        "is a cell type. Here: the 8 airway samples, and 2,700 blood immune cells from one healthy donor "
+        "(PBMC 3k), whose islands are the immune cell types.",
+    "Peak visualisation":
+        "Peak plots show where a protein or a histone mark sits on the genome: as signal tracks and called "
+        "peaks at one locus (a genome-browser view), or averaged over all genes as profiles and heatmaps "
+        "around gene starts. They are the main figures of ChIP-seq, ATAC-seq and CUT&RUN studies. Here: "
+        "ENCODE ChIP-seq of CTCF and the promoter mark H3K4me3 in a human B-cell line (GM12878), first in "
+        "200 kb around *CD19*, then around every protein-coding gene start.",
+    "Pathway and annotation plots":
+        "After a volcano plot gives hundreds of changed genes, enrichment asks which processes or pathways are "
+        "over-represented among them. Dot plots, gene-term networks, maps of related terms and pathway "
+        "diagrams turn those long tables into something you can read. They follow the volcano plot in nearly "
+        "every omics paper. Here: the dexamethasone-responsive airway genes, tested against GO and Reactome; "
+        "smooth-muscle contraction, for example, is enriched among the genes that go up.",
+    "Heatmaps, waffle plots and OncoPrints (waterfall plots)":
+        "A heatmap colours a table (genes x samples) so that patterns and clusters show at a glance; an "
+        "OncoPrint is a heatmap of which genetic alteration each tumour carries; a waffle plot shows counts as "
+        "squares. Heatmaps are used for expression across samples, OncoPrints in cancer genomics (cBioPortal "
+        "draws them). Here: the most changed airway genes across the 8 samples, and mutations, amplifications "
+        "and deletions in 26 Ras/Raf/MEK genes across 172 lung adenocarcinomas from TCGA.",
+    "Stacked bar plots":
+        "Each bar is one sample split into the shares of its parts, so every bar adds up to 100% and you "
+        "compare make-up between samples. Used for ancestry (ADMIXTURE/STRUCTURE plots) and for microbiome "
+        "composition (taxa per sample). Here: the ancestry shares of 2,504 people from 26 populations "
+        "(1000 Genomes; the components are statistical clusters, not 'races'), and the genera in four "
+        "artificial human guts, sampled daily for 19 days and then every hour.",
+    "Time series plots":
+        "A time series plots a measurement against time, one line per gene, strain or lineage, often as "
+        "small multiples, to show how a response unfolds. Used for time-course expression, growth curves and "
+        "evolution experiments. Here: fission yeast genes over 180 minutes of osmotic stress in two strains "
+        "(which genes respond differently), and about 200,000 barcoded *E. coli* lineages followed for 180 "
+        "generations, with and without a drug: with it, one lineage grows to 35% of the population.",
+    "Multiple alignments":
+        "A multiple alignment stacks sequences row by row, position by position, coloured by base, so that "
+        "conserved and variable sites are visible. Used to check an alignment before building a tree, to find "
+        "mutations and to design primers. Here: 15 mitochondrial cytochrome *b* sequences of wood mice from "
+        "western Europe, and where along the gene they differ.",
+    "Manhattan plots":
+        "A Manhattan plot draws each SNP at its position on the genome, its height the strength of association "
+        "(-log10 p); towers above the significance line are loci linked to the trait. The Q-Q plot next to it "
+        "checks whether the p-values are smaller than chance alone would give. These are the standard figures "
+        "of every genome-wide association study (GWAS). Here: body-mass index in the GIANT consortium, 2.5 "
+        "million SNPs tested in up to 339,224 people; the tallest tower is at *FTO*.",
+    "Genome statistics: GC content, gene maps and coverage":
+        "These plots draw properties along a genome: GC content in windows, genes as arrows, and how many "
+        "sequencing reads cover each position. Used in genome papers (bacteria, plasmids, organelles) and to "
+        "check sequencing or find deletions and duplications. Here: the chloroplast genomes of *Arabidopsis*, "
+        "tobacco and rice, whose GC content peaks over the inverted repeats, and Illumina reads of the "
+        "bacterium *Pseudomonas fluorescens* SBW25 along its own genome.",
+    "Phylogenetic trees":
+        "A tree shows how sequences or species are related: branch lengths are amount of change (or time), "
+        "and support values say how sure each split is. Used in evolution, taxonomy and outbreak tracing. "
+        "Here: a tree of 15 wood mouse cytochrome *b* sequences with bootstrap support, the relationships of "
+        "12 model organisms with their silhouettes (Open Tree of Life), and a dated tree of 363 bird species "
+        "built from whole genomes.",
+    "Circos plots":
+        "A Circos plot wraps a genome into a circle: tracks such as genes or GC content become rings, and "
+        "links across the middle join related positions. It suits circular genomes (bacteria, plasmids, "
+        "chloroplasts) and genome-wide rearrangements, for example in cancer. Here: the circular chloroplast "
+        "genomes of *Arabidopsis*, tobacco and rice, with their genes and GC content.",
+    "Venn diagrams and UpSet plots":
+        "Both show how lists overlap: which items are in one list only, in two, or in all. Venn diagrams stay "
+        "readable up to three or four lists; UpSet plots scale to many, with one bar per combination. Used to "
+        "compare gene lists, variant calls or conditions. Here: the genes that dexamethasone turns up in each "
+        "of the four airway donors, and how many respond in all four donors rather than in one.",
+    "Synteny plots":
+        "A synteny plot lines up two or more genomes and connects matching genes or blocks, so you see what "
+        "kept its order, what is inverted and what moved. Used in comparative genomics, to check assemblies "
+        "and to study how gene order evolves. Here: the chloroplast genomes of *Arabidopsis*, tobacco and "
+        "rice, compared gene by gene.",
+    "Ideograms":
+        "An ideogram draws chromosomes as bars, often with their staining bands, so that results such as "
+        "GWAS hits, genes or peaks can be placed on the whole genome at once. Used for karyotypes, in "
+        "cytogenetics and to summarise genome-wide results. Here: genome tracks for the three chloroplast "
+        "genomes, and the human chromosomes (hg38) with the 88 body-mass-index loci from Day 2's GWAS and "
+        "20,000 gene starts.",
+    "Pangenome graphs":
+        "A pangenome graph stores many genomes of a species together: shared sequence is one path, and "
+        "differences between genomes form bubbles beside it. Used where one reference genome hides variation: "
+        "the human pangenome, bacteria, crops. Here: 90 human haplotypes of the *C4* region on chromosome 6, "
+        "where the number of gene copies differs between people, and the genes shared or missing across 27 "
+        "*Pseudomonas* species.",
+}
 SHARED = ["scripts/shared/theme.R", "scripts/shared/complex-layout.R",
           "scripts/shared/heatmap-layout.R"]
 
 # karyoploteR steps keep drawing on one device opened in "prepare"; Colab
 # starts a new device for every cell, so switch back to it explicitly.
-KP_SET = "# Colab: keep drawing on the same plot as the step before\ndev.set(kp_dev)\n\n"
+KP_SET = "# Colab: keep drawing on the same plot as the step before\ninvisible(dev.set(kp_dev))\n\n"
 PREPEND = {("genome-tracks/karyoplot", s): KP_SET
            for s in ("ideograms", "regions", "gc", "genes", "export")}
 APPEND = {("genome-tracks/karyoplot", "prepare"):
@@ -505,6 +600,9 @@ def build(day: str, spec: dict) -> Path:
         if not any(c["cell_type"] == "code" for c in cells):
             raise SystemExit(f"{day}: topic '{title}' has no code")
         body.append(md(f"# {k}. {title}"))
+        if title not in TOPIC_INTRO:
+            raise SystemExit(f"{day}: no TOPIC_INTRO for '{title}'")
+        body.append(md(f"> **About this plot.** {TOPIC_INTRO[title]}"))
         body += cells
         all_scripts |= shown
 
@@ -560,12 +658,19 @@ options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/l
 system("apt-get install -y -qq libglpk40 'libmagick++-6.q16-9t64' > /dev/null 2>&1")
 
 install.packages(c("BiocManager", "remotes"), quiet = TRUE)
+
+# BH (Boost headers) 1.93, released 14 Dec 2026, breaks the build of BiocParallel,
+# which DESeq2, Rsamtools and karyoploteR need. Take BH from the 10 Dec snapshot
+install.packages("BH", repos = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-10", quiet = TRUE)
+
 pkgs <- c({", ".join(json.dumps(p) for p in bioc)})
 BiocManager::install(pkgs, update = FALSE, ask = FALSE, quiet = TRUE)
 remotes::install_github(c({", ".join(json.dumps(g) for g in gh)}), upgrade = "never", quiet = TRUE)
+# ltc colour palettes (from the slides): the GitHub version has scale_colour_ltc()
+remotes::install_github("loukesio/ltc-color-palettes", upgrade = "never", quiet = TRUE)
 {pins}
 # Check: every package should load
-ok <- sapply(c(pkgs, {", ".join(json.dumps(g.split('/')[1]) for g in gh)}), requireNamespace, quietly = TRUE)
+ok <- sapply(c(pkgs, {", ".join(json.dumps(g.split('/')[1]) for g in gh)}, "ltc"), requireNamespace, quietly = TRUE)
 if (all(ok)) cat("All", length(ok), "packages ready\\n") else cat("NOT INSTALLED:", names(ok)[!ok], "\\n")"""),
         md("## Setup 2 · Download today's data"),
         code(f"""# The data kit: real datasets, the book theme and its fonts
