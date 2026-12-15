@@ -134,10 +134,18 @@ TOPIC_INTRO = {
         "western Europe, and where along the gene they differ.",
     "Manhattan plots":
         "A Manhattan plot draws each SNP at its position on the genome, its height the strength of association "
-        "(-log10 p); towers above the significance line are loci linked to the trait. The Q-Q plot next to it "
-        "checks whether the p-values are smaller than chance alone would give. These are the standard figures "
+        "(-log10 p); towers above the significance line (p = 5 x 10^-8) are loci linked to the trait. The Q-Q "
+        "(quantile-quantile) plot asks whether there is more signal than chance: it sorts all p-values and plots "
+        "each against the value expected if no SNP were associated. Both axes are -log10 p, so with no real "
+        "association the points follow the diagonal and stay inside a grey 95% band. Points that leave the "
+        "line only at the far right are a few strong loci; a curve that lifts off early, as here, is broad "
+        "inflation, summed up by the genomic inflation factor lambda (1 means none). Early inflation has two "
+        "possible causes, many small real effects (a polygenic trait) or confounding such as population "
+        "structure, and the Q-Q plot alone cannot tell them apart. These two plots are the standard figures "
         "of every genome-wide association study (GWAS). Here: body-mass index in the GIANT consortium, 2.5 "
-        "million SNPs tested in up to 339,224 people; the tallest tower is at *FTO*.",
+        "million SNPs tested in up to 339,224 people; the tallest tower is at *FTO*, and lambda is 1.11, "
+        "which fits a highly polygenic trait in a very large study, though methods such as LD score "
+        "regression are needed to rule out confounding.",
     "Genome statistics: GC content, gene maps and coverage":
         "These plots draw properties along a genome: GC content in windows, genes as arrows, and how many "
         "sequencing reads cover each position. Used in genome papers (bacteria, plasmids, organelles) and to "
