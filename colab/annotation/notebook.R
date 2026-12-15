@@ -77,10 +77,11 @@ p <- ggplot(top, aes(-log10(p_value), term_name, colour = source)) +
   geom_point(aes(size = intersection_size)) +
   scale_size_area(max_size = 6, name = "Genes") +
   labs(x = "-log10 adjusted p (g:SCS)", y = NULL, colour = "Source",
-       title = "Polar cod chaperones, annotated through their human matches",
+       title = "Polar cod chaperones, through their human matches",
        subtitle = paste(length(query), "human genes against a background of",
                         format(length(background), big.mark = ","))) +
-  theme_minimal(base_size = 12)
+  theme_minimal(base_size = 12) +
+  theme(plot.title.position = "plot")   # title starts at the left edge
 p
 ggsave("cod-chaperones-gost.png", p, width = 9, height = 5, dpi = 150, bg = "white")
 

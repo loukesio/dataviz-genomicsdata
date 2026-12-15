@@ -212,15 +212,30 @@ def script_size(text: str) -> tuple[float, float] | None:
     return None
 
 
+# Assignments that clearly make data, not a plot: their names are not passed
+DATA_RHS = re.compile(r"""^\s*(["'0-9(\[-]|c\(|list\(|function\(|(read\.\w+|readRDS|subset|paste0?|"""
+                      r"""data\.frame|as\.[\w.]+|do\.call|unlist|setNames|sum|mean|strsplit|rbind|cbind|"""
+                      r"""tapply|aggregate|[ls]?apply|merge|head|table|sprintf|names|t|hclust|split|sort|"""
+                      r"""is\.\w+|prcomp|order|ifelse|length|colorRampPalette|colSums|rowSums|"""
+                      r"""jsonlite::\w+|toGRanges|which|unique|nrow|ncol|seq\w*|rep|max|min|range|"""
+                      r"""round|log\w*|matrix|factor|levels|sub|gsub|grepl?|match|rev|cut|scale_\w+|"""
+                      r"""theme)\()""")
+
+
 def show_plots(src: str, size: tuple[float, float]) -> str:
-    names = list(dict.fromkeys(reversed(ASSIGN.findall(src))))[::-1]
-    shown = set(re.findall(r"^\s*(?:print\()?([A-Za-z.][A-Za-z0-9._]*)\)?\s*$", src, re.M))
-    names = [n for n in names if n not in shown]
+    """The show_plot() call for a step: the names it assigns that may be plots."""
+    names = [n for n, rhs in re.findall(r"^([A-Za-z.][A-Za-z0-9._]*)\s*(?:<-|=)\s*(.*)$", src, re.M)
+             if not DATA_RHS.match(rhs)]
+    names = list(dict.fromkeys(names))
+    # a step that already prints or draws its plot shows it without help
+    if re.search(r"^(print\(|(grid\.)?draw\(|plot\(|[A-Za-z.][A-Za-z0-9._]*\s*$)", src, re.M):
+        return ""
     if not names:
         return ""
     w, h = script_size(src) or size or (9.0, 6.0)
+    args = json.dumps(names[0]) if len(names) == 1 else "c(" + ", ".join(json.dumps(n) for n in names) + ")"
     return (f"\n\n# Colab: show the plot this step built or changed\n"
-            f"show_plot(width = {w:g}, height = {h:g})")
+            f"show_plot({args}, width = {w:g}, height = {h:g})")
 
 
 # ---------------------------------------------------------------- notebook cells
@@ -565,18 +580,21 @@ setwd("/content/course")
 system("mkdir -p ~/.fonts && cp assets/fonts/*.ttf ~/.fonts/ && fc-cache -f")
 options(repr.plot.width = 9, repr.plot.height = 6, repr.plot.res = 150)
 
-# Show the plots the last step created or changed, at the size the book
-# saves them. Plots that did not change are not shown again.
-if (!exists(".seen")) .seen <- new.env()
-show_plot <- function(width = 9, height = 6) {{
-  for (v in ls(globalenv())) {{
-    x <- get(v, envir = globalenv())
-    if (!inherits(x, c("gg", "ggplot", "ggplot2::ggplot"))) next
-    if (identical(x, .seen[[v]])) next
-    assign(v, x, envir = .seen)
+# Show plots on screen, at the size the book saves them. Takes the names
+# of the objects a step made: ggplots and ComplexHeatmap heatmaps are drawn,
+# anything else is skipped.
+show_plot <- function(names, width = 9, height = 6) {{
+  for (v in names) {{
+    x <- get0(v, envir = globalenv())
+    draw_it <- if (inherits(x, c("ggplot", "ggplot2::ggplot", "patchwork", "aplot", "gglist")))
+      function() print(x)
+    else if (methods::is(x, "Heatmap") || methods::is(x, "HeatmapList"))
+      function() ComplexHeatmap::draw(x)
+    if (is.null(draw_it)) next
     f <- tempfile(fileext = ".png")
-    ggplot2::ggsave(f, x, width = width, height = height, dpi = 100,
-                    device = ragg::agg_png, bg = "white")
+    ragg::agg_png(f, width = width, height = height, units = "in", res = 100,
+                  background = "white")
+    tryCatch(draw_it(), finally = dev.off())
     IRdisplay::display_png(file = f)
   }}
 }}
