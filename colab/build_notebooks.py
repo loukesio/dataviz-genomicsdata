@@ -46,7 +46,8 @@ DAYS = {
               ("book/communities.qmd", ["communities/composition"])]),
             ("Time series plots",
              [("book/time-courses.qmd", None),
-              ("book/communities.qmd", ["communities/lineages", "communities/diversity"])]),
+              ("book/communities.qmd", ["communities/lineages", "communities/diversity",
+                                         "communities/ordination"])]),
             ("Multiple alignments", [("book/alignments.qmd", None)]),
             ("Manhattan plots", [("book/association.qmd", None)]),
             ("Genome statistics: GC content, gene maps and coverage",
@@ -444,6 +445,224 @@ PLOT_INTRO = {
 }
 
 
+# Step-by-step teaching blocks, put right after the "About this plot" box of a
+# heading (from student feedback, Dec 2026). ("md", text) or ("code", R).
+TEACH = {
+    # ------------------------------------------------------------ Day 1
+    "Samples": [("md", """### PCA, step by step
+
+**1. The problem: too many numbers.** We have 8 cultures of airway cells: 4 donors (D1 to D4), each grown with and without the drug dexamethasone. For each culture we measured thousands of genes. Here we keep the 500 genes that vary most, so 8 × 500 = 4,000 numbers. Nobody can see a pattern in that.
+
+**2. What PCA does.** PCA combines the 500 genes into a few new summary axes, the **principal components (PCs)**. Each culture gets a score on each axis, so it becomes **one dot** on a 2D plot. Dots that are close = cultures with similar expression.
+
+**3. PC1 = the biggest difference.** PC1 is the direction in which the cultures differ the most. Here it splits **dexamethasone from untreated**. PCA was never told who got the drug: it found that split on its own.
+
+**4. PC2 = the second-biggest difference**, unrelated to PC1. Here it separates the **donors**, D3 most of all.
+
+> *PC1 is the biggest story in your data, PC2 the second story, and the two never overlap.*
+
+**5. The % on each axis.** PC1 holds **49%** of all the differences, PC2 **23%**: together the map shows **72%**. The scree plot (Step 2) shows the rest: PC3 (15%) and PC4 (10%) are not small, so some structure is hidden off the page. Low % = be careful reading the map.
+
+**6. How do we know PC1 is treatment and PC2 is donor?** PCA gives axes, not names. We name them by **colouring the dots with what we know** (treatment, donor, batch, sex...): whichever label splits the dots along an axis is what that axis "is". We can also look at which genes drive the axis (the loadings). If no known label matches an axis, something you did not record is driving it, often a **batch effect**. That is one of the most useful things PCA reveals.
+
+**Common mistakes**
+- *"PCA groups samples by treatment."* No: it finds the biggest differences. Treatment only shows up if it is the biggest.
+- *"PC1 always means biology."* No: it can be batch, sequencing depth or sex.
+- *"Two clusters mean two real groups."* Only if a known label explains them.
+- *"PC2 is less important, ignore it."* The second-biggest difference can still be the biology you care about.
+- The sign of a PC is arbitrary: a map flipped left-right means the same thing.""")],
+    "Cells": [("md", """### PCA, t-SNE and UMAP: what is the difference?
+
+All three turn thousands of genes per cell into a 2D map, one dot per cell. They differ in **what they try to keep**.
+
+| | PCA | t-SNE | UMAP |
+|---|---|---|---|
+| Keeps | **real distances** along each axis | **who is next to whom** (close neighbours) | **who is next to whom**, plus a bit more of the overall layout |
+| Axes mean | a weighted mix of genes, with a % of variation | nothing (no units) | nothing (no units) |
+| Distance between groups | meaningful | **not** meaningful | **not** meaningful (a rough hint at most) |
+| Size of a group | meaningful | **not** meaningful (t-SNE evens out density) | **not** meaningful |
+| Same result every run? | yes | no (random start) | no (random start), more stable |
+| Main setting | how many PCs | *perplexity* (about how many neighbours) | *n_neighbors* and *min_dist* |
+| Speed on many cells | very fast | slow | fast |
+| Typical use | bulk samples, QC, the first step before t-SNE/UMAP | single cells, exploring clusters | single cells, the current default |
+
+**How to say it:**
+- **PCA** is a *photograph from the best angle*: nothing is bent, but similar groups may overlap.
+- **t-SNE** and **UMAP** are *maps of neighbourhoods*: they pull each cell type into its own island, so groups are easy to see, but the sea between islands, the island sizes and the axes cannot be measured.
+- **UMAP vs t-SNE:** both give islands. UMAP is faster, scales to millions of cells and keeps a little more of the big picture (which islands are near each other), so it became the default. t-SNE focuses only on local neighbours. Neither should be used to measure distances.
+
+**In our data** (PBMC 3k, 2,638 blood cells): all three maps agree on the big picture: CD4 T, CD8 T and NK cells sit together, apart from monocytes and B cells. In Step 4 a new random start changes little, but 50 neighbours instead of 10 rearranges the UMAP: where islands sit depends on the settings, so only trust *which cells group together*.""")],
+    # ------------------------------------------------------------ Day 2
+    "Lineages": [("md", """### How to read it
+
+- **Time runs across**, in generations (0 to 180). At every time point the bands add up to **100%** of the population.
+- **Every band is one barcode**: the descendants of one founding cell. There are about **200,000** of them, with no cut-off.
+- **Thickness = share of the population.** A band that widens is a lineage taking over.
+- **Colour only names a barcode** (the same barcode has the same colour in both panels). It says nothing about size or treatment.
+- The small ticks under the axis are the passages that were actually sequenced; between them the bands are straight lines.
+
+**What we see.** *With chloramphenicol* (left): up to generation 60 no barcode has more than 2%. Then a dark green lineage widens to 15%, and an orange one grows to **35%** of the whole population by generation 180. *Without the drug* (right): nothing stands out until generation 100, then dozens widen together and the largest reaches only **13%**. The drug lets a few lineages win.
+
+**The steps below**: 1 read the counts and turn them into frequencies → 2 give each barcode one colour → 3 stack the frequencies into polygons (one per barcode) → 4 draw all bands → 5 add ticks at the sequenced passages → 6 title from the numbers, and export. Run them in order: each step uses the objects of the step before.""")],
+    "Diversity": [("md", """### What is a diversity index? Step by step
+
+A gut sample has thousands of reads spread over many bacteria (ASVs). A **diversity index** squeezes that into **one number per sample**.
+
+**Shannon diversity** asks: *if I pick one read at random, how hard is it to guess which bacterium it came from?*
+- Reads spread **evenly over many** bacteria → hard to guess → **high** Shannon.
+- **A few** bacteria take most reads → easy to guess → **low** Shannon.
+
+It depends on two things: **richness** (how many kinds) and **evenness** (how equal their shares are). Run the small example below: same four bacteria, different evenness."""),
+        ("code", """# Shannon diversity by hand: four bacteria, two communities
+library(vegan)
+even   <- c(25, 25, 25, 25)   # four bacteria, equal shares
+uneven <- c(97, 1, 1, 1)      # the same four, one dominates
+eight  <- rep(12.5, 8)        # eight bacteria, equal shares
+# one community at a time (rbind() would recycle the shorter vectors)
+round(sapply(list(even = even, uneven = uneven, eight = eight), diversity, index = "shannon"), 2)
+# even = 1.39, uneven = 0.17, eight = 2.08:
+# more kinds -> higher; one dominant kind -> much lower"""),
+        ("md", """**How to read the plot below**
+- One panel per vessel (four artificial guts seeded with the same stool).
+- **y** = Shannon diversity of one sample; **x** = day.
+- **Dots** = daily samples. **Thin line** = hourly samples (days 20 to 27). **Dashed line** = the moment *Bacteroides ovatus* was added.
+- **Pink column at day 28** = *one* sample sequenced 17 to 20 times. They differ only by measurement noise, so their spread is our **noise yardstick**.
+
+**What we see.** Diversity falls from **3.3 to 2.7** in the first week: the guts lose the bacteria that cannot live in a vessel. The pink repeats spread by about **0.07 to 0.10** (SD); the hourly line moves by about as much (0.08 to 0.13), so **most hour-to-hour zigzag is noise**. Bigger moves, like vessel 2's dip to 2.0 around day 19, are real.
+
+Shannon values depend on sequencing depth and on how ASVs were called: compare within one study, not across studies.""")],
+    "Ordination": [("md", """### How to read it
+
+- **Every dot is one sample.** Two dots are **close when their communities are similar** (the same bacteria in similar shares).
+- Similarity is measured with the **Bray–Curtis distance**: 0 = identical shares, 1 = nothing in common. PCoA places the dots so that distances on the page match those numbers as well as two axes can.
+- **The axes have no biological meaning.** Together they show **35%** of the variation (20% across, 15% up). Dots far apart really differ; dots that look close may still differ in directions the map cannot show.
+- All four panels show **the same map**: everything in grey, one vessel on top in colour (light blue = daily, dark blue = hourly, pink = the day-28 repeats).
+
+**Read vessel 1 by its numbered badges:**
+1. **The daily path jumps** across the map: in the first 19 days the community changes a lot from day to day.
+2. **The hourly samples form one tight cloud**: the gut has settled. Compare panels: **each vessel's cloud sits somewhere else**. Same stool, four identical vessels, four different communities.
+3. **The repeats measure the noise**: they lie **0.09** apart on average, while samples from different vessels on day 28 lie **0.30** apart, **3 times** more. So the differences between the guts are real.""")],
+    "Q–Q": [("md", """### The Q–Q plot, step by step
+
+**Step 1 · What would "nothing" look like?** If no SNP had anything to do with BMI, the p-values would be pure chance, spread evenly between 0 and 1. So we know what to expect: 1 SNP in 10 below 0.1, 1 in 100 below 0.01, 1 in 1,000 below 0.001.
+
+**Step 2 · Expected p-values.** Sort the SNPs from the smallest p-value to the largest. With 10 SNPs and no signal, the smallest should be about 1/10, the second about 2/10, and so on. With **2.5 million** SNPs the smallest expected p is about 1 / 2,500,000 = 4 × 10⁻⁷. These are the **expected** p-values: what chance alone gives at each rank.
+
+**Step 3 · Observed p-values.** The p-values our GWAS actually produced, sorted the same way.
+
+**Step 4 · Plot one against the other.** Each dot is one SNP: **x = expected** p for its rank, **y = observed** p. Both on the −log10 scale, so **higher = smaller p** (2 = 0.01, 8 = 10⁻⁸).
+
+| Rank | Expected p | Observed p | x = −log10 expected | y = −log10 observed |
+|---|---|---|---|---|
+| 1st smallest of 1,000 | 0.001 | 0.000001 | 3 | 6 |
+| 10th | 0.01 | 0.008 | 2 | 2.1 |
+| 100th | 0.1 | 0.1 | 1 | 1 |
+
+**Step 5 · The diagonal.** Observed = expected → the dot sits on the 45° line → that SNP is no stronger than chance. The **grey band** is how far chance alone can wander from the line (95%).
+
+**Step 6 · Look at the start of the curve, not the end.** The end shoots up whenever a study finds something. The question is whether the *bulk* of the SNPs, bottom left, sits on the line. Run the next cell: four simulated studies, from good to bad."""),
+        ("code", """# Four simulated GWAS of 200,000 SNPs each: good, intermediate and bad Q-Q plots
+library(ggplot2)
+set.seed(7); n <- 2e5
+hits <- function(chi) { i <- sample(n, 20); chi[i] <- rchisq(20, 1, ncp = runif(20, 30, 80)); chi }
+cases <- list(
+  "1. Nothing associated (correct)"         = rchisq(n, 1),
+  "2. A few real hits (ideal)"              = hits(rchisq(n, 1)),
+  "3. Many small effects (like BMI)"        = hits(rchisq(n, 1) * 1.11),
+  "4. Something is wrong (confounding)"     = hits(rchisq(n, 1) * 1.40))
+qq_sim <- do.call(rbind, lapply(names(cases), function(nm) {
+  chi <- cases[[nm]]
+  p <- pchisq(chi, 1, lower.tail = FALSE)
+  data.frame(study = nm,
+             lambda = median(chi) / qchisq(0.5, 1),       # λ, see below
+             expected = -log10(ppoints(n)),
+             observed = -log10(sort(p)))
+}))
+qq_sim$study <- sprintf("%s\\nλ = %.2f", qq_sim$study, qq_sim$lambda)
+qq_sim$study <- factor(qq_sim$study, levels = unique(qq_sim$study))
+qq_cases <- ggplot(qq_sim, aes(expected, pmin(observed, 10))) +
+  geom_abline(colour = "grey50") +
+  geom_point(size = 0.5) +
+  facet_wrap(~ study, nrow = 1) +
+  coord_equal(xlim = c(0, 10), ylim = c(0, 10)) +   # same scale on both axes: the line is at 45°
+  labs(x = "Expected −log10 p (chance alone)", y = "Observed −log10 p (cut at 10)") +
+  theme_minimal(base_size = 11)
+show_plot("qq_cases", width = 13, height = 4.2)"""),
+        ("md", """**How to read the four panels**
+
+| Panel | Shape | Meaning | Verdict |
+|---|---|---|---|
+| 1 | On the line all the way | No SNP associated | Correct, but nothing found |
+| 2 | On the line, then a sudden rise at the far right | Most SNPs do nothing, a few have strong effects | **The textbook good GWAS** |
+| 3 | A little above the line from early on, then the rise | Many tiny real effects, or a little bias | **Normal for a huge study of a polygenic trait** (our BMI) |
+| 4 | Clearly above the line from the start | Population structure, relatives, batch or a broken test inflate everything | **Fix the analysis before trusting any hit** |
+
+Dots *below* the line are also wrong: p-values too large, usually over-correction.
+
+### What λ (lambda) means
+
+λ asks one question: **is the typical SNP stronger than chance?**
+1. Each SNP's test gives a chi-square statistic (bigger = stronger evidence; the p-value is this number converted).
+2. Take the **median**, the SNP right in the middle.
+3. Divide by the median chance alone gives, **0.455**.
+
+So **λ = 1** means the middle SNP looks exactly like chance (its p is 0.50). Our BMI **λ = 1.11**: the middle SNP's statistic is 11% bigger than chance, its p is about 0.48 instead of 0.50. Small, but it is the middle of 2.5 million SNPs: the whole cloud has moved a little.
+
+**Why the median?** So the real hits do not count. *FTO* (p = 10⁻¹⁵⁸) is one SNP among millions and does not move the median. λ only judges the boring majority.
+
+| λ | Usually means |
+|---|---|
+| about 1.00 to 1.05 | clean |
+| 1.05 to 1.15 | fine for a very large study of a polygenic trait (BMI, height) |
+| above about 1.2 | look for a problem: ancestry, relatives, batch |
+| below 1 | over-corrected or a broken test |
+
+λ grows with sample size even when nothing is wrong (more people detect more tiny real effects), so 1.11 in 339,224 people is less worrying than 1.11 in 2,000. The Q–Q plot and λ **cannot tell** many small real effects from confounding; LD score regression does that.
+
+**Now the real BMI data.** The steps below draw the same plot for the 2.5 million BMI SNPs. Step 3 zooms to −log10 p ≤ 10 with equal axes, so you can compare it with panel 3 above.""")],
+    "Whole-genome tracks": [("md", """### The chloroplast genome, region by region
+
+The chloroplast has its own small, circular genome (here *Arabidopsis*, **154,478 bp**, about 130 genes). Almost all land plants have the same four-part layout:
+
+| Region | What it is | Arabidopsis |
+|---|---|---|
+| **LSC** (large single-copy) | the longest stretch, present **once**; mostly photosynthesis and housekeeping genes | 84,170 bp |
+| **IRb** (inverted repeat b) | a stretch present **twice** in the genome | 26,264 bp |
+| **SSC** (small single-copy) | a short stretch present **once**, between the two repeats | 17,780 bp |
+| **IRa** (inverted repeat a) | the **same DNA as IRb, in reverse orientation** | 26,264 bp |
+
+**"Inverted repeat"**: the same 26 kb appear twice, facing each other, like a word and its mirror image on the two sides of the SSC. They hold the **ribosomal RNA genes** (rrn16, rrn23, rrn4.5, rrn5) and several tRNAs, which are rich in G and C.
+
+**How to read the figure**: three tracks share one x axis (position in kb), so read straight down.
+- **Top**: GC content in 1-kb windows; dashed line = genome average (36.3%). Two plateaus reach about **56%**.
+- **Middle**: genes; above the line = + strand, below = − strand; colour = the gene's job.
+- **Bottom**: the four regions.
+
+**The finding**: both GC plateaus sit inside the inverted repeats, over the rRNA and tRNA genes. There are two because IRa is IRb again, reversed. The amber band marks the stretch that *Gene neighbourhood* zooms into.
+
+**Arabidopsis vs rice (Day 3, Ideograms)**: on Day 3 the same plot is drawn for Arabidopsis, tobacco and rice side by side. The comparison asks *is this pattern special to Arabidopsis?* Answer: no. Rice is shorter (**134,525 bp**) with shorter repeats (**20,799 bp**), but the layout is the same, and **every window above 50% GC in all three genomes lies in an inverted repeat**. One visible difference: the ATP-synthase genes (atpA, atpF, atpH, atpI) sit at 10–15 kb on the − strand in Arabidopsis and tobacco, but at 30–35 kb on the + strand in rice: that part of the rice LSC is rearranged.""")],
+}
+TEACH_USED = set()
+
+
+def add_teach(cells):
+    """Insert TEACH blocks after the cell holding the first heading of that name."""
+    out, used = [], set()
+    for c in cells:
+        out.append(c)
+        if c["cell_type"] != "markdown":
+            continue
+        for line in "".join(c["source"]).split("\n"):
+            m = re.match(r"#{2,4} (.+)$", line)
+            t = m.group(1).strip() if m else None
+            if t in TEACH and t not in used:
+                used.add(t)
+                for kind, text in TEACH[t]:
+                    out.append(md(text) if kind == "md" else code(text))
+    TEACH_USED.update(used)
+    return out
+
+
 def add_plot_intros(day, cells):
     """Put PLOT_INTRO under the first heading of that name in this day's notebook."""
     used = set()
@@ -498,6 +717,11 @@ sapply(freq, nrow)""",
 # book line no longer runs there, the notebook changes only that line and
 # says so. (script, step) -> [(old text, new text)]
 REPLACE = {
+    # Students misread the zoomed Q-Q plot: with unequal axes the null line is
+    # not at 45 degrees and every departure looks dramatic. Equal axes here.
+    ("association/qq", "zoom"): [(
+        "coord_cartesian(xlim=c(0, 6.6), ylim=c(0, 10), expand=FALSE)",
+        "coord_fixed(xlim=c(0, 10), ylim=c(0, 10), expand=FALSE)  # equal axes: the null line is at 45°")],
     ("heatmaps/complex", "annotate"): [(
         "  Treatment = meta$condition, Donor = meta$donor,\n"
         "  `Fragments (M)` = anno_barplot(",
@@ -679,11 +903,26 @@ def chapter_cells(qmd: Path, keep: list[str] | None, shown: set[str]):
     cells, prose, in_r, skip_level, in_chunk, chunk, div_skip = [], [], False, None, False, [], 0
     current = None          # script currently being shown
     pending_head = []       # headings seen since last emitted cell
+    # With a keep list, a ### section of the R part is kept whole or dropped
+    # whole: kept only if it shows a kept script (else its prose and headings
+    # leaked in without their code, e.g. Lineages under Stacked bar plots)
+    sec = {"start": 0, "kept": False}
+
+    def end_section(lvl):
+        if keep is not None and not sec["kept"]:
+            del cells[sec["start"]:]
+            prose.clear()
+            # a dropped method (####) keeps its section's own heading
+            pending_head[:] = [h for h in pending_head
+                               if lvl <= 3 or len(h) - len(h.lstrip("#")) <= 4]
+        sec["start"], sec["kept"] = len(cells), False
 
     def flush():
         txt = clean("\n".join(prose))
         prose.clear()
-        if txt and current is not None:
+        if not re.sub(r"```\w*", "", txt).strip():
+            txt = ""
+        if txt and (current is not None or keep is not None):
             cells.append(md("\n\n".join(pending_head + [txt])))
             pending_head.clear()
 
@@ -716,6 +955,7 @@ def chapter_cells(qmd: Path, keep: list[str] | None, shown: set[str]):
                         src += show_plots(src, script_size(script_path(name).read_text()))
                     cells.append(code(src + SHOW_AFTER.get(key, "")))
                     shown.add(name)
+                    sec["kept"] = True
             else:
                 chunk.append(line)
             continue
@@ -727,6 +967,9 @@ def chapter_cells(qmd: Path, keep: list[str] | None, shown: set[str]):
             continue
         if re.match(r"^#{2,6}\s", line):
             lvl, title = heading(line)
+            if lvl <= 4 and in_r:
+                flush()
+                end_section(lvl)
             if lvl == 2:
                 flush()
                 in_r = title.strip() == "R"
@@ -760,6 +1003,8 @@ def chapter_cells(qmd: Path, keep: list[str] | None, shown: set[str]):
             continue
         prose.append(line)
     flush()
+    if in_r:
+        end_section(2)
     # headings with no code after them (e.g. filtered scripts) are dropped
     return [c for c in cells]
 
@@ -1031,6 +1276,7 @@ list.files(file.path("data", list.files("data")[1]), recursive = TRUE)"""))
             c["source"] = "".join(c["source"]).replace(old, new).splitlines(True)
         MD_FOUND[old] = MD_FOUND.get(old, 0) + len(hit)
     add_plot_intros(day, body)
+    body = add_teach(body)
     nb = {"cells": head + body,
           "metadata": {"kernelspec": {"name": "ir", "display_name": "R", "language": "R"},
                        "language_info": {"name": "R"},
@@ -1065,6 +1311,8 @@ if __name__ == "__main__":
     missing = [old for old in MD_REPLACE if not MD_FOUND.get(old)]
     if missing:
         raise SystemExit(f"MD_REPLACE text not found: {missing}")
+    if set(TEACH) - TEACH_USED:
+        raise SystemExit(f"TEACH headings not found: {sorted(set(TEACH) - TEACH_USED)}")
     unused = sorted(set(PLOT_INTRO) - INTRO_USED)
     if unused:
         raise SystemExit(f"PLOT_INTRO headings not found: {unused}")
